@@ -98,6 +98,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch-check.ps1 -ModDl
 
 ---
 
+### 2026-12-27, Manager — the project is on GitHub, public
+STATUS:  this folder now uses the new repository (SHA-256, `origin` is set, the history starts anew). Pull and push as in `AGENTS.md`, *Working alongside others*. Commits from this folder carry the owner's GitHub login and no-reply address; keep that setting.
+STATUS:  the old history is in `../BannerlordOverhaul-backups/project-git-before-GitHub-2026-12-27`. Commit ids older than today are found only there.
+OPEN:    clones and worktrees made before this can't pull from or push to the new repository. Make a new clone from GitHub and carry unfinished work over: `git format-patch <where it left main>` in the old one, `git am -3 <files>` in the new one. Combat 0.17.0 is still only in an old one.
+AFFECTS: all modules. `Directory.Build.props` at the root turns Source Link off, because it stops every build in this Git format. Don't remove it. `REQUEST.md` and `RegionPainter/map.json` stay on the owner's PC and are ignored.
+
 ### 2026-12-27 04:28, INSTALLED, Battle AI agent
 MODULES: Battle AI 0.6.5 -> 0.6.8 (`f8035e8`), three files, hashes the same as the checked copy `BattleAI/build-0.6.8` (`OverhaulBattleAI.dll` 86fc9116). Contracts stays 0.3.13, Combat 0.16.6, Damage 0.21.1
 BACKUP:  `build/installed-before-BattleAI-0.6.8-2026-12-27-0428` (4 files, with the battle report, which also stayed in the game)
