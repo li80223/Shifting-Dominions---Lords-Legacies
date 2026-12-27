@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Overhaul Contracts" />
+  <Id value="OverhaulContracts" />
+  <Version value="v0.3.13" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+  </DependedModules>
+  <SubModules />
+</Module>

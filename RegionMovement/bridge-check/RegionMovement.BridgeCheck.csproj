@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Set it to try a contracts build that lies somewhere else. -->
+    <ContractsDll Condition="'$(ContractsDll)' == ''">..\..\Contracts\build\Overhaul.Contracts.dll</ContractsDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The real builds, not the sources. The bridge itself is loaded at run time, as in the game. -->
+    <Reference Include="RegionMovement" HintPath="..\build\RegionMovement.dll" />
+    <Reference Include="Overhaul.Contracts" HintPath="$(ContractsDll)" />
+  </ItemGroup>
+</Project>

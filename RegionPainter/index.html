@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Region painter</title>
+<meta name="claude:search" content="A map editor for painting campaign regions and city territories onto a game world's navigation mesh. Towns, castles and villages claim the land they can reach, castles pushing hardest, slowed by forest and desert and blocked by mountains and water, and you paint polygons into numbered regions inside them with a brush. A movement view shows each block's crossing time, settlement blocks, shorelines and ports. It looks like a dark sea-blue map canvas with a toolbar and a details panel, similar to a province editor in a strategy game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141a1c);--ink:light-dark(#1b1f1d,#e9e7e2);--mute:light-dark(#5d635f,#a3a9a5);
+--line:light-dark(#d9dcd8,#2c3437);--panel:light-dark(#f3f4f2,#1b2225);--sea:#1e3541;--acc:#e0482c;--acc-ink:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font:700 32px/1.05 "Alegreya SC",Georgia,serif;margin:0}
+#stats{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);font-size:15px}
+#stats b{color:var(--ink);font-weight:700}
+#save{margin-left:auto;font-size:15px;color:var(--mute)}
+#save.bad{color:var(--acc)}
+main{flex:1;display:flex;min-height:0}
+#stage{position:relative;flex:1;background:var(--sea);overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#tools{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+#tools>*{pointer-events:auto}
+.grp{display:flex;background:#0f1d24e6;border-radius:10px;padding:3px;gap:2px;align-items:center}
+.grp button,.grp label{color:#eef2f0}
+button{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.grp button:hover{background:#ffffff1f}
+.grp button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+button:disabled{opacity:.4;cursor:default}
+.grp label{display:flex;align-items:center;gap:6px;padding:0 8px;font-size:15px;min-height:40px}
+input[type=range]{width:90px;accent-color:var(--acc)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+#hover{position:absolute;left:10px;bottom:10px;background:#0f1d24e6;color:#eef2f0;border-radius:8px;padding:6px 10px;font-size:14px;pointer-events:none;max-width:calc(100% - 20px)}
+#hover:empty{display:none}
+#banner{position:absolute;right:10px;bottom:10px;background:var(--acc);color:var(--acc-ink);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;pointer-events:none}
+#banner[hidden]{display:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#msg>div{pointer-events:auto;background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:420px;margin:16px;box-shadow:0 10px 40px #0007}
+#msg h2{font:700 26px/1.1 "Alegreya SC",Georgia,serif;margin:0 0 8px}
+#msg p{margin:0 0 14px}
+#msg[hidden]{display:none}
+aside{width:340px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+aside h2{font:700 24px/1.1 "Alegreya SC",Georgia,serif;margin:0}
+aside h3{font-size:15px;font-weight:700;margin:18px 0 6px}
+.prim{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.sec{background:transparent;border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.head{display:flex;gap:10px;align-items:center}
+.sw{width:28px;height:28px;border-radius:6px;flex:none;border:2px solid #0003}
+input[type=text],input[type=search],input[type=number],textarea{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.lbl{display:block;font-size:14px;color:var(--mute);margin:10px 0 3px}
+.lbl b{color:var(--ink)}
+aside input[type=range]{width:100%}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:10px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;font-weight:500}
+.bars div{display:flex;align-items:center;gap:8px;font-size:14px;margin:3px 0}
+.bars span:first-child{width:118px;flex:none}
+.bars i{display:block;height:10px;border-radius:3px;min-width:2px}
+.bars em{font-style:normal;color:var(--mute)}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:14px}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:3px;flex:none}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+#tinfo{font-size:15px;margin:10px 0 0}
+#tinfo b{color:var(--acc)}
+#none{color:var(--mute)}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:5}
+.modal[hidden]{display:none}
+.modal>div{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px 22px;width:min(440px,calc(100% - 32px))}
+.modal h2{font:700 26px/1.1 "Alegreya SC",Georgia,serif;margin:0 0 6px}
+.modal label{display:flex;gap:8px;align-items:center;margin:8px 0}
+.modal input[type=range]{width:100%}
+@media(max-width:800px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:42%}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Region painter</h1>
+  <div id="stats">Loading the map…</div>
+  <div id="save" role="status">Connecting…</div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv" aria-label="Campaign map. Paint faces into regions and territories."></canvas>
+    <div id="tools">
+      <div class="grp" role="group" aria-label="Tool">
+        <button id="t-paint" aria-pressed="true" title="Paint (B)">Paint</button>
+        <button id="t-erase" aria-pressed="false" title="Erase (E)">Erase</button>
+        <button id="t-pick" aria-pressed="false" title="Pick (I)">Pick</button>
+        <button id="t-pan" aria-pressed="false" title="Move the map (H, or right-drag)">Move</button>
+      </div>
+      <div class="grp">
+        <label title="Brush size ([ and ])">Brush <input id="brush" type="range" min="2" max="60" value="14"></label>
+        <label title="Only paint faces with the terrain you started on"><input id="same" type="checkbox"> One terrain</label>
+      </div>
+      <div class="grp">
+        <button id="newr" title="New region (N)">New region</button>
+        <button id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      </div>
+      <div class="grp" role="group" aria-label="Show and edit">
+        <button id="v-move" aria-pressed="false" title="Show the movement blocks, settlement blocks, shores and ports; the brush edits regions">Movement</button>
+        <button id="v-terr" aria-pressed="false" title="Show and edit territories">Territories</button>
+        <button id="v-reg" aria-pressed="true" title="Show and edit regions">Regions</button>
+        <button id="v-ter" aria-pressed="false" title="Show terrain; the brush edits regions">Terrain</button>
+        <label><input id="towns" type="checkbox" checked> Towns</label>
+      </div>
+    </div>
+    <div id="hover"></div>
+    <div id="banner" hidden>Preview: not applied yet</div>
+    <div id="msg" hidden><div><h2 id="msg-h"></h2><p id="msg-p"></p><button id="msg-b" class="prim" hidden></button></div></div>
+  </div>
+  <aside>
+    <label class="lbl" for="find">Find a town, castle or village</label>
+    <input id="find" type="search" list="places" placeholder="Name" autocomplete="off">
+    <datalist id="places"></datalist>
+
+    <div id="tbox" hidden>
+      <h3>Selected territory</h3>
+      <div class="head"><div class="sw" id="tsw"></div><h2 id="ttitle"></h2></div>
+      <dl id="tfacts"></dl>
+      <h3>Terrain</h3>
+      <div class="bars" id="tbars"></div>
+    </div>
+    <div id="rbox" hidden>
+      <h3>Selected region</h3>
+      <div class="head"><div class="sw" id="rsw"></div><h2 id="rtitle"></h2></div>
+      <label class="lbl" for="rname">Name</label>
+      <input id="rname" type="text" maxlength="80" placeholder="Unnamed">
+      <label class="lbl" for="rnotes">Notes</label>
+      <textarea id="rnotes" maxlength="2000" placeholder="Pass, chokepoint, ambush ground…"></textarea>
+      <dl id="rfacts"></dl>
+      <h3>Terrain</h3>
+      <div class="bars" id="rbars"></div>
+      <div class="row">
+        <button id="rcomment" class="sec" hidden>Comment on this region</button>
+        <button id="rclear" class="sec">Clear region</button>
+      </div>
+    </div>
+    <p id="none">Pick a region or territory on the map to see its details here.</p>
+
+    <h3>Territories</h3>
+    <p class="note" style="margin-top:0">Every town, castle and village claims the open land it can reach. Forest and desert shorten the reach, steppe lengthens it, and mountains, rivers and sea stop it. Where two claims meet, the one that gets there quickest wins, after dividing its travel time by its push: castles push hardest, then towns, then villages. Land nobody reaches stays as wilds.</p>
+    <p class="note" style="margin-top:2px">Reach is in hours of marching on open plain at the game's base party speed (about 3.8 map units an hour).</p>
+    <label class="lbl" for="trad">Towns reach <b id="trad-v"></b></label>
+    <input id="trad" type="range" min="0.5" max="10" step="0.25" value="2.5">
+    <label class="lbl" for="tcas">Castles reach <b id="tcas-v"></b></label>
+    <input id="tcas" type="range" min="1" max="15" step="0.5" value="7.5">
+    <label class="lbl" for="tvil">Villages reach <b id="tvil-v"></b></label>
+    <input id="tvil" type="range" min="0" max="5" step="0.25" value="1">
+    <label class="lbl" for="cpush">Castle push <b id="cpush-v"></b></label>
+    <input id="cpush" type="range" min="100" max="300" step="5" value="150">
+    <label class="lbl" for="tpush">Town push <b id="tpush-v"></b></label>
+    <input id="tpush" type="range" min="100" max="300" step="5" value="125">
+    <label class="lbl" for="tfor">Forest: <b id="tfor-v"></b></label>
+    <input id="tfor" type="range" min="100" max="300" step="10" value="160">
+    <label class="lbl" for="tdes">Desert: <b id="tdes-v"></b></label>
+    <input id="tdes" type="range" min="100" max="300" step="10" value="150">
+    <label class="lbl" for="tste">Steppe: <b id="tste-v"></b></label>
+    <input id="tste" type="range" min="40" max="100" step="5" value="70">
+    <label class="lbl" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="tstr" type="checkbox" checked> Small streams block the reach</label>
+    <p class="note" style="margin-top:2px">The game marks small streams (non-navigable rivers) as not walkable, and they cut through most plains. Untick to let territories reach across them.</p>
+    <p id="tinfo"></p>
+    <div class="row">
+      <button id="tprev" class="sec">Preview territories</button>
+      <button id="tapply" class="prim" hidden>Apply to map</button>
+      <button id="tdisc" class="sec" hidden>Discard preview</button>
+    </div>
+
+    <h3>Regions</h3>
+    <p class="note" style="margin-top:0">Splits the map into small compact regions that keep to one terrain and stay inside one territory. Coastal sea, open sea and rivers get their own looser blocks. Then repaint what's wrong.</p>
+    <div class="row" style="margin-top:4px"><button id="sugg" class="sec">Suggest regions…</button></div>
+
+    <h3>Movement view</h3>
+    <div class="key">
+      <span><i style="background:#e2462c"></i>Town block</span><span><i style="background:#e8a834"></i>Castle block</span><span><i style="background:#80b056"></i>Village block</span>
+      <span><i style="background:#c9cfa8"></i>Held land (tinted by holder)</span><span><i style="background:#bab6a0"></i>Wilds</span>
+      <span><i style="background:#34312e"></i>Impassable</span><span><i style="background:#4092ba"></i>Coastal sea</span>
+      <span><i style="background:#1e4e80"></i>Open sea</span><span><i style="background:#68a8d6"></i>River</span>
+      <span><i style="background:repeating-linear-gradient(90deg,#7ff0ff 0 4px,transparent 4px 6px)"></i>Shore: a fleet can land here</span><span><i style="background:transparent;border:3px solid #7ff0ff;border-radius:50%"></i>Port, with a dot where its fleet docks</span>
+    </div>
+    <p class="note" style="margin-top:6px">Ports are the game's own: 29 towns, 15 castles and 73 villages. In War Sails a fleet can land anywhere on a shore (2 hours). The player boards only at a port, or where their fleet lies at anchor. Zoom in to see each land block's crossing time at base speed.</p>
+
+    <h3>Terrain colours</h3>
+    <div class="key" id="key"></div>
+
+    <p class="note">Mountains, rivers and sea can't be crossed on foot; they show darker in the territory view and never join a territory. Keys: B paint, E erase, I pick, H move, N new region, [ ] brush size. Scroll to zoom, right-drag to move. Everything is saved for Claude to read and edit; use the comment button or comment mode to point at a spot.</p>
+  </aside>
+</main>
+
+<div class="modal" id="sdlg" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="sdlg-h">
+    <h2 id="sdlg-h">Suggest regions</h2>
+    <label for="starea" style="display:block;margin-bottom:0">Land regions take about <b id="starea-v"></b> to cross</label>
+    <input id="starea" type="range" min="1" max="6" step="0.5" value="2">
+    <p class="note" style="margin-top:0">At base speed. Forest and desert regions come out smaller and steppe larger, so each takes about the same time; mountain blocks are twice the size. Regions can't be smaller than one map polygon, and half the land polygons already take about an hour to cross.</p>
+    <label for="stsea" style="display:block;margin-bottom:0">Coastal blocks are <b id="stsea-v"></b> as big; open sea twice that</label>
+    <input id="stsea" type="range" min="1" max="8" step="1" value="4">
+    <label><input type="radio" name="sscope" id="sc-empty" checked> Only unpainted faces</label>
+    <label><input type="radio" name="sscope" id="sc-all"> Redo the whole map</label>
+    <p class="note" id="sdlg-n"></p>
+    <div class="row"><button id="sgo" class="prim">Suggest</button><button id="scancel" class="sec">Cancel</button></div>
+  </div>
+</div>
+<div class="modal" id="cdlg" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="cdlg-h">
+    <h2 id="cdlg-h">Clear this region?</h2>
+    <p id="cdlg-p"></p>
+    <div class="row"><button id="cgo" class="prim">Clear it</button><button id="ccancel" class="sec">Keep it</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TER = {1:["Plain","#b7c47a"],2:["Desert","#e2cd8b"],4:["Forest","#4d7b39"],5:["Steppe","#cbb46a"],7:["Mountain","#7d746b"],11:["River","#4f8fc2"],14:["Rural area","#98a873"],18:["Coastal sea","#3c7aa3"],19:["Open sea","#2a587e"],22:["Non-navigable river","#6b9fc6"],25:["Under bridge","#6d6155"]};
+const WATER = new Set([11,18,19,22,25]);
+const LAND = new Set([1,2,4,5,14]);           // open land: territories spread over these (plus small rivers when they don't block)
+const CHUNK = 1000, COLS = {reg:"assign", terr:"terr"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const mix = (a,b,t) => a.map((v,i) => Math.round(v*(1-t)+b[i]*t));
+const rgbs = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const terName = t => (TER[t] || ["Terrain "+t])[0];
+const terRgb = t => hex2rgb((TER[t] || ["","#888888"])[1]);
+const hsl = (h,s,l) => { const a=s*Math.min(l,1-l), k=n=>(n+h/30)%12; return [0,8,4].map(n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1))))); };
+const regRgb = id => hsl((id*137.508)%360,.62,.6);
+const terrRgb = id => hsl((id*97.3+40)%360,.6,.52);
+
+// ---------- map data ----------
+let N = 0, VX, VY, FS, FV, FT, AREA, CX, CY, BB, EA, EB, E0, E1, NS, NB, ST = [], SEATS = [], VFACE = [], PORTS = [];
+const NAVAL = new Set([11,18,19,25]); // what War Sails ships can sail: river, coastal sea, open sea, under bridges (not small streams)
+let minX, maxX, minY, maxY, grid, gcell = 8, gw, gh;
+let reg, terr;                 // Int32Array per face: region id, territory id (0 = none)
+let regionMeta = new Map();    // region id -> {name, notes}
+
+function prepare(m){
+  N = m.faces;
+  const nv = m.vx.length/2; VX = new Float64Array(nv); VY = new Float64Array(nv);
+  for (let i=0;i<nv;i++){ VX[i]=m.vx[2*i]/100; VY[i]=m.vx[2*i+1]/100; }
+  FS = new Int32Array(N+1); for (let i=0;i<N;i++) FS[i+1]=FS[i]+m.fn[i];
+  FV = Int32Array.from(m.fv); FT = Int32Array.from(m.ft); ST = m.st;
+  AREA = new Float64Array(N); CX = new Float64Array(N); CY = new Float64Array(N); BB = new Float64Array(N*4);
+  minX=minY=Infinity; maxX=maxY=-Infinity;
+  for (let f=0; f<N; f++){
+    let a=0, cx=0, cy=0, x0=VX[FV[FS[f]]], y0=VY[FV[FS[f]]], bx0=Infinity, by0=Infinity, bx1=-Infinity, by1=-Infinity;
+    for (let k=FS[f]; k<FS[f+1]; k++){
+      const v=FV[k], w=FV[k+1<FS[f+1]?k+1:FS[f]];
+      const xa=VX[v]-x0, ya=VY[v]-y0, xb=VX[w]-x0, yb=VY[w]-y0, c=xa*yb-xb*ya;
+      a+=c; cx+=(xa+xb)*c; cy+=(ya+yb)*c;
+      bx0=Math.min(bx0,VX[v]); bx1=Math.max(bx1,VX[v]); by0=Math.min(by0,VY[v]); by1=Math.max(by1,VY[v]);
+    }
+    AREA[f]=Math.abs(a/2);
+    if (Math.abs(a)>1e-9){ CX[f]=x0+cx/(3*a); CY[f]=y0+cy/(3*a); } else { CX[f]=(bx0+bx1)/2; CY[f]=(by0+by1)/2; }
+    BB[4*f]=bx0; BB[4*f+1]=by0; BB[4*f+2]=bx1; BB[4*f+3]=by1;
+    minX=Math.min(minX,bx0); maxX=Math.max(maxX,bx1); minY=Math.min(minY,by0); maxY=Math.max(maxY,by1);
+  }
+  // shared edges and neighbour lists
+  const em = new Map(), ea=[], eb=[], e0=[], e1=[];
+  for (let f=0; f<N; f++) for (let k=FS[f]; k<FS[f+1]; k++){
+    const v=FV[k], w=FV[k+1<FS[f+1]?k+1:FS[f]], key = v<w ? v*65536+w : w*65536+v;
+    const e = em.get(key);
+    if (e===undefined){ em.set(key, ea.length); ea.push(f); eb.push(-1); e0.push(v); e1.push(w); }
+    else if (eb[e]===-1) eb[e]=f;
+  }
+  EA=Int32Array.from(ea); EB=Int32Array.from(eb); E0=Int32Array.from(e0); E1=Int32Array.from(e1);
+  const deg=new Int32Array(N); for (let e=0;e<EA.length;e++) if (EB[e]>=0){ deg[EA[e]]++; deg[EB[e]]++; }
+  NS=new Int32Array(N+1); for (let f=0;f<N;f++) NS[f+1]=NS[f]+deg[f];
+  NB=new Int32Array(NS[N]); const fill=NS.slice(0,N);
+  for (let e=0;e<EA.length;e++) if (EB[e]>=0){ NB[fill[EA[e]]++]=EB[e]; NB[fill[EB[e]]++]=EA[e]; }
+  // spatial grid
+  gw=Math.ceil((maxX-minX)/gcell)+1; gh=Math.ceil((maxY-minY)/gcell)+1; grid=Array.from({length:gw*gh},()=>[]);
+  for (let f=0; f<N; f++){
+    const i0=Math.floor((BB[4*f]-minX)/gcell), i1=Math.floor((BB[4*f+2]-minX)/gcell), j0=Math.floor((BB[4*f+1]-minY)/gcell), j1=Math.floor((BB[4*f+3]-minY)/gcell);
+    for (let j=j0;j<=j1;j++) for (let i=i0;i<=i1;i++) grid[j*gw+i].push(f);
+  }
+  reg = new Int32Array(N); terr = new Int32Array(N);
+  // territory seats: towns and castles keep ids 1..133 (file order); villages follow, 134.. in file order
+  SEATS = [...ST.filter(s=>s[3]!=="v"), ...ST.filter(s=>s[3]==="v")].map((s,i)=>({id:i+1, name:s[0], x:s[1], y:s[2], k:s[3], face:seatFace(s[1],s[2])}));
+  VFACE = ST.map(s=>s[3]==="v" ? seatFace(s[1],s[2]) : -1);
+  // the game's own ports (War Sails settlements.xml port_posX/Y): the gate's land face and the water face the fleet docks in
+  PORTS = ST.filter(s=>s.length>=6).map(s=>({name:s[0], k:s[3], x:s[1], y:s[2], px:s[4], py:s[5], land:seatFace(s[1],s[2]), water:navalFace(s[4],s[5])}));
+}
+function navalFace(x,y){ // the navigable water face at a point, or the nearest one
+  let best=-1, bd=Infinity;
+  cellsNear(x,y,0,f=>{ if (NAVAL.has(FT[f]) && inFace(f,x,y)){ best=f; bd=0; } });
+  if (best>=0) return best;
+  cellsNear(x,y,8,f=>{ if (!NAVAL.has(FT[f])) return; const d=(CX[f]-x)**2+(CY[f]-y)**2; if (d<bd){ bd=d; best=f; } });
+  return best;
+}
+function inFace(f,x,y){
+  let s=0;
+  for (let k=FS[f]; k<FS[f+1]; k++){
+    const v=FV[k], w=FV[k+1<FS[f+1]?k+1:FS[f]];
+    const c=(VX[w]-VX[v])*(y-VY[v])-(VY[w]-VY[v])*(x-VX[v]);
+    if (c!==0){ if (s===0) s=Math.sign(c); else if (Math.sign(c)!==s) return false; }
+  }
+  return true;
+}
+function cellsNear(x,y,r,fn){
+  const i0=Math.max(0,Math.floor((x-r-minX)/gcell)), i1=Math.min(gw-1,Math.floor((x+r-minX)/gcell));
+  const j0=Math.max(0,Math.floor((y-r-minY)/gcell)), j1=Math.min(gh-1,Math.floor((y+r-minY)/gcell));
+  for (let j=j0;j<=j1;j++) for (let i=i0;i<=i1;i++) for (const f of grid[j*gw+i]) fn(f);
+}
+function faceAt(x,y){
+  let best=-1;
+  cellsNear(x,y,0,f=>{ if (best>=0 && !WATER.has(FT[best])) return; if (inFace(f,x,y) && (best<0 || WATER.has(FT[best]))) best=f; });
+  return best;
+}
+function seatFace(x,y){ // the open-land face a settlement stands on, or the nearest one
+  let best=-1, bd=Infinity;
+  cellsNear(x,y,0,f=>{ if (LAND.has(FT[f]) && inFace(f,x,y)){ best=f; bd=0; } });
+  if (best>=0) return best;
+  cellsNear(x,y,8,f=>{ if (!LAND.has(FT[f])) return; const d=(CX[f]-x)**2+(CY[f]-y)**2; if (d<bd){ bd=d; best=f; } });
+  return best;
+}
+const seatOf = id => SEATS[id-1];
+
+// ---------- territories: reach by travel cost ----------
+const PH = 4.6/1.2; // map units per in-game hour at base party speed (speed 4.6 per tick-second; one tick-second = 1.2 game hours)
+function terrParams(){ return {town:+$("trad").value*PH, castle:+$("tcas").value*PH, village:+$("tvil").value*PH,
+  push:{c:+$("cpush").value/100, t:+$("tpush").value/100, v:1},
+  mul:{1:1,14:1,22:1,4:+$("tfor").value/100,2:+$("tdes").value/100,5:+$("tste").value/100}}; }
+function setStreams(){ if ($("tstr").checked) LAND.delete(22); else LAND.add(22); }
+// Multi-source Dijkstra. Each seat spreads while its own travel cost is within its reach; where claims meet,
+// the face goes to the lowest cost divided by the seat's push (castle > town > village), so stronger seats push deeper.
+function computeTerritories(p){
+  const own=new Int32Array(N), best=new Float64Array(N).fill(Infinity);
+  const hk=[], hc=[], hf=[], hid=[], hl=[], hs=[]; // binary heap on key: (key, raw cost, face, seat id, limit, push)
+  const sw=(a,b)=>{ [hk[a],hk[b]]=[hk[b],hk[a]]; [hc[a],hc[b]]=[hc[b],hc[a]]; [hf[a],hf[b]]=[hf[b],hf[a]]; [hid[a],hid[b]]=[hid[b],hid[a]]; [hl[a],hl[b]]=[hl[b],hl[a]]; [hs[a],hs[b]]=[hs[b],hs[a]]; };
+  const push=(k,c,f,id,l,s)=>{ let i=hk.length; hk.push(k); hc.push(c); hf.push(f); hid.push(id); hl.push(l); hs.push(s);
+    while (i>0){ const q=(i-1)>>1; if (hk[q]<=hk[i]) break; sw(q,i); i=q; } };
+  const pop=()=>{ const top=[hc[0],hf[0],hid[0],hl[0],hs[0]];
+    const k=hk.pop(), c=hc.pop(), f=hf.pop(), id=hid.pop(), l=hl.pop(), s=hs.pop();
+    if (hk.length){ hk[0]=k; hc[0]=c; hf[0]=f; hid[0]=id; hl[0]=l; hs[0]=s; let i=0;
+      for(;;){ const a=2*i+1, b=a+1; let m=i; if (a<hk.length && hk[a]<hk[m]) m=a; if (b<hk.length && hk[b]<hk[m]) m=b; if (m===i) break; sw(m,i); i=m; } }
+    return top; };
+  for (const s of SEATS) if (s.face>=0){ best[s.face]=0; push(0, 0, s.face, s.id, s.k==="c" ? p.castle : s.k==="t" ? p.town : p.village, p.push[s.k]); }
+  while (hk.length){
+    const [c,f,id,lim,sp]=pop();
+    if (own[f]) continue;
+    own[f]=id;
+    const mf=p.mul[FT[f]]||1;
+    for (let k=NS[f]; k<NS[f+1]; k++){
+      const g=NB[k]; if (own[g] || !LAND.has(FT[g])) continue;
+      const nc=c+Math.hypot(CX[g]-CX[f],CY[g]-CY[f])*(mf+(p.mul[FT[g]]||1))/2, nk=nc/sp;
+      if (nc<=lim && nk<best[g]){ best[g]=nk; push(nk,nc,g,id,lim,sp); }
+    }
+  }
+  return own;
+}
+
+// ---------- view ----------
+const cv=$("cv"), ctx=cv.getContext("2d"), stage=$("stage");
+let W=0, H=0, dpr=1, view={cx:540, cy:470, s:1}, viewSet=false;
+let mode="paint", colorBy="reg", selR=0, selT=0, showTowns=true;
+const layer = () => colorBy==="terr" ? "terr" : "reg";
+const arr = L => L==="terr" ? terr : reg;
+const toScreen=(x,y)=>[(x-view.cx)*view.s+W/2, (view.cy-y)*view.s+H/2];
+const toWorld=(sx,sy)=>[(sx-W/2)/view.s+view.cx, view.cy-(sy-H/2)/view.s];
+function fit(){ if (!N || !W) return; view.s=Math.min(W/(maxX-minX), H/(maxY-minY))*0.95; view.cx=(minX+maxX)/2; view.cy=(minY+maxY)/2; viewSet=true; }
+
+// colour groups: key -> {rgb, faces:Set, path, water}
+let groups=new Map(), gkey=null, bordersDirty=true, regBorder=null, terrBorder=null, selPath=null, selDirty=true;
+function keyOf(f){ return colorBy==="ter" ? "t"+FT[f] : colorBy==="terr" ? "T"+terr[f]+"|"+FT[f] : colorBy==="move" ? "M"+reg[f]+"|"+FT[f] : reg[f]+"|"+FT[f]; }
+
+// ---------- movement view: what each block is ----------
+const SHORE_WATER = NAVAL;   // any navigable water next to open land: War Sails lets a fleet land (2 hours) at any such edge
+const BLOCK_RGB = {18:[64,146,186],19:[30,78,128],11:[104,168,214],22:[112,146,168],25:[96,88,80]};
+let RI=new Map(), riDirty=true, shorePath=null, riTimer=null;
+function regionInfo(){
+  const m=new Map(), mul=terrParams().mul;
+  const get=id=>{ let r=m.get(id); if (!r){ r={id,area:0,sx:0,sy:0,open:0,cost:0,waterA:new Map(),terrA:new Map(),seat:null,shore:new Set(),villages:[],ports:[],docks:[]}; m.set(id,r); } return r; };
+  for (let f=0;f<N;f++){
+    const id=reg[f]; if (!id) continue;
+    const r=get(id), a=AREA[f], t=FT[f];
+    r.area+=a; r.sx+=CX[f]*a; r.sy+=CY[f]*a;
+    if (LAND.has(t)){ r.open+=a; r.cost+=a*(mul[t]||1); if (terr[f]) r.terrA.set(terr[f],(r.terrA.get(terr[f])||0)+a); }
+    else if (WATER.has(t)) r.waterA.set(t,(r.waterA.get(t)||0)+a);
+  }
+  const RANK={t:3,c:2,v:1}; // a block holding several settlements is named after the biggest
+  for (const s of SEATS){ if (s.face<0) continue; const id=reg[s.face]; if (!id) continue; const r=get(id); if (!r.seat || RANK[s.k]>RANK[r.seat.k]) r.seat=s; }
+  for (let i=0;i<ST.length;i++){ const f=VFACE[i]; if (f>=0 && reg[f]) get(reg[f]).villages.push(ST[i][0]); }
+  for (const p of PORTS){
+    if (p.land>=0 && reg[p.land]) get(reg[p.land]).ports.push(p);    // the block the settlement stands in
+    if (p.water>=0 && reg[p.water]) get(reg[p.water]).docks.push(p); // the water block its fleet docks in
+  }
+  shorePath=new Path2D();
+  for (let e=0;e<EA.length;e++){
+    const a=EA[e], b=EB[e]; if (b<0 || reg[a]===reg[b] || !reg[a] || !reg[b]) continue;
+    let land=-1, water=-1;
+    if (LAND.has(FT[a]) && SHORE_WATER.has(FT[b])){ land=a; water=b; } else if (LAND.has(FT[b]) && SHORE_WATER.has(FT[a])){ land=b; water=a; }
+    if (land<0) continue;
+    get(reg[land]).shore.add(FT[water]); get(reg[water]).shore.add(-1);
+    shorePath.moveTo(VX[E0[e]],VY[E0[e]]); shorePath.lineTo(VX[E1[e]],VY[E1[e]]);
+  }
+  for (const r of m.values()){
+    r.cx=r.area? r.sx/r.area:0; r.cy=r.area? r.sy/r.area:0;
+    let wt=0, wa=0; for (const [t,a] of r.waterA) if (a>wa){ wa=a; wt=t; }
+    let tm=0, ta=0; for (const [t,a] of r.terrA) if (a>ta){ ta=a; tm=t; }
+    r.terrMain=tm;
+    r.kind = wa>r.area*.5 ? "water" : r.open<r.area*.5 ? "blocked" : r.seat ? ({t:"town",c:"castle",v:"village"})[r.seat.k] : tm ? "territory" : "wilds";
+    r.waterType=wt;
+    r.hours = r.open ? Math.sqrt(r.area)/PH*r.cost/r.open : 0;
+  }
+  RI=m; riDirty=false;
+}
+function blockKind(r){
+  if (!r) return "not in a region";
+  if (r.kind==="water") return {18:"Coastal sea block",19:"Open sea block",11:"River block",22:"Stream",25:"Under a bridge"}[r.waterType]||"Water";
+  if (r.kind==="blocked") return "Impassable on foot";
+  if (r.kind==="town") return "Town block: "+r.seat.name;
+  if (r.kind==="castle") return "Castle block: "+r.seat.name;
+  if (r.kind==="village") return "Village block: "+r.seat.name;
+  if (r.kind==="territory") return "Held by "+seatOf(r.terrMain).name;
+  return "Wilds";
+}
+function moveColour(f){
+  const id=reg[f], t=FT[f];
+  if (!id) return [70,74,76];
+  const r=RI.get(id), j=0.88+0.24*hash01(id*7+3), sh=c=>c.map(v=>Math.max(0,Math.min(255,Math.round(v*j))));
+  if (WATER.has(t)) return sh(BLOCK_RGB[t]||[60,120,160]);
+  if (!LAND.has(t)) return [52,49,46];
+  if (!r) return [70,74,76];
+  if (r.kind==="town") return [226,70,44];
+  if (r.kind==="castle") return [232,168,52];
+  if (r.kind==="village") return sh([128,176,86]);
+  if (r.kind==="territory") return sh(mix(terrRgb(r.terrMain),[236,232,220],.5));
+  return sh(mix([186,182,160], terRgb(t), .3));
+}
+function colourOf(f){
+  if (colorBy==="move") return moveColour(f);
+  const t=terRgb(FT[f]), w=WATER.has(FT[f]), blocked=!w && !LAND.has(FT[f]);
+  if (colorBy==="ter") return blocked ? mix(t,[30,30,30],.15) : t;
+  if (colorBy==="terr"){
+    if (w) return mix(t,[20,30,36],.25);
+    if (blocked) return mix(t,[25,25,25],.45);
+    const id=terr[f];
+    return id ? mix(terrRgb(id), t, .28) : mix(mix(t,[128,128,128],.5),[20,30,36],.3);
+  }
+  const r=reg[f];
+  if (!r) return mix(mix(t,[128,128,128],.55),[20,30,36],.35);
+  let c=mix(regRgb(r), t, w ? .62 : .3);
+  if (blocked) c=mix(c,[25,25,25],.35);
+  return c;
+}
+function rebuildGroups(){ if (colorBy==="move" && riDirty) regionInfo(); groups=new Map(); gkey=new Array(N); for (let f=0; f<N; f++) addToGroup(f); bordersDirty=true; selDirty=true; }
+function addToGroup(f){
+  const k=keyOf(f); gkey[f]=k;
+  let g=groups.get(k);
+  if (!g){ g={rgb:rgbs(colourOf(f)), faces:new Set(), path:null, water:WATER.has(FT[f])}; groups.set(k,g); }
+  g.faces.add(f); g.path=null;
+}
+function moveFace(f){
+  const k=keyOf(f); if (k===gkey[f]) return;
+  const g=groups.get(gkey[f]); if (g){ g.faces.delete(f); g.path=null; if (!g.faces.size) groups.delete(gkey[f]); }
+  addToGroup(f);
+}
+function facePath(p,f){
+  p.moveTo(VX[FV[FS[f]]], VY[FV[FS[f]]]);
+  for (let k=FS[f]+1;k<FS[f+1];k++) p.lineTo(VX[FV[k]], VY[FV[k]]);
+  p.closePath();
+}
+function buildBorders(){
+  regBorder=new Path2D(); terrBorder=new Path2D();
+  for (let e=0;e<EA.length;e++){
+    const a=EA[e], b=EB[e]; if (b<0) continue;
+    if (reg[a]!==reg[b]){ regBorder.moveTo(VX[E0[e]],VY[E0[e]]); regBorder.lineTo(VX[E1[e]],VY[E1[e]]); }
+    if (terr[a]!==terr[b] && (terr[a]||terr[b])){ terrBorder.moveTo(VX[E0[e]],VY[E0[e]]); terrBorder.lineTo(VX[E1[e]],VY[E1[e]]); }
+  }
+  bordersDirty=false;
+}
+function buildSel(){
+  selPath=null; const L=layer(), a=arr(L), s= L==="terr" ? selT : selR;
+  if (s){ selPath=new Path2D();
+    for (let e=0;e<EA.length;e++){ const x=a[EA[e]]===s, y=EB[e]>=0 && a[EB[e]]===s; if (x!==y){ selPath.moveTo(VX[E0[e]],VY[E0[e]]); selPath.lineTo(VX[E1[e]],VY[E1[e]]); } } }
+  selDirty=false;
+}
+let drawQueued=false;
+function requestDraw(){ if (!drawQueued){ drawQueued=true; requestAnimationFrame(draw); } }
+function draw(){
+  drawQueued=false;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+  if (!N) return;
+  ctx.setTransform(dpr*view.s,0,0,-dpr*view.s,dpr*(W/2-view.cx*view.s),dpr*(H/2+view.cy*view.s));
+  for (const pass of [true,false]) for (const g of groups.values()){
+    if (g.water!==pass) continue;
+    if (!g.path){ g.path=new Path2D(); for (const f of g.faces) facePath(g.path,f); }
+    ctx.fillStyle=g.rgb; ctx.fill(g.path);
+    if (view.s>3){ ctx.strokeStyle=g.rgb; ctx.lineWidth=0.6/view.s; ctx.stroke(g.path); }
+  }
+  if (bordersDirty) buildBorders();
+  if (colorBy==="reg"){ ctx.strokeStyle="rgba(15,22,26,.75)"; ctx.lineWidth=Math.max(.8,Math.min(2,view.s*.25))/view.s; ctx.stroke(regBorder); }
+  if (colorBy==="move"){
+    ctx.strokeStyle="rgba(250,250,245,.8)"; ctx.lineWidth=Math.max(.7,Math.min(1.6,view.s*.2))/view.s; ctx.stroke(regBorder);
+    if (shorePath){ ctx.setLineDash([3/view.s,2/view.s]); ctx.strokeStyle="#7ff0ff"; ctx.lineWidth=2.4/view.s; ctx.stroke(shorePath); ctx.setLineDash([]); }
+  }
+  if (colorBy!=="ter" && colorBy!=="move"){ ctx.strokeStyle= colorBy==="terr" ? "rgba(12,16,18,.9)" : "rgba(255,255,255,.85)"; ctx.lineWidth=(colorBy==="terr"?2:1.6)/view.s; ctx.stroke(terrBorder); }
+  if (selDirty) buildSel();
+  if (selPath){ ctx.strokeStyle="#fff"; ctx.lineWidth=4.5/view.s; ctx.stroke(selPath); ctx.strokeStyle="#e0482c"; ctx.lineWidth=2.5/view.s; ctx.stroke(selPath); }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if (colorBy==="move") drawMoveMarks();
+  if (showTowns) drawTowns();
+  if (cursor && (mode==="paint"||mode==="erase") && editable()){
+    ctx.beginPath(); ctx.arc(cursor[0],cursor[1],brushPx(),0,7); ctx.strokeStyle="#fff"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.strokeStyle="#0009"; ctx.lineWidth=.8; ctx.stroke();
+  }
+  placePins();
+}
+function drawMoveMarks(){
+  // ports, as the game defines them: a ring on the settlement, a line to where its fleet docks, a dot at the dock
+  for (const p of PORTS){
+    const [sx,sy]=toScreen(p.x,p.y), [qx,qy]=toScreen(p.px,p.py);
+    if (Math.max(sx,qx)<-20||Math.max(sy,qy)<-20||Math.min(sx,qx)>W+20||Math.min(sy,qy)>H+20) continue;
+    if (p.k==="v" && view.s<1.6) continue;
+    const rad = p.k==="t" ? 10 : p.k==="c" ? 8 : 5;
+    ctx.strokeStyle="#7ff0ff"; ctx.lineWidth=2; ctx.setLineDash([2,2]);
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(qx,qy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth=p.k==="v"?2:3; ctx.beginPath(); ctx.arc(sx,sy,rad,0,7); ctx.stroke();
+    ctx.fillStyle="#7ff0ff"; ctx.beginPath(); ctx.arc(qx,qy,3,0,7); ctx.fill();
+  }
+  if (view.s<4.5) return;
+  ctx.font="600 12px 'Alegreya Sans',sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  for (const r of RI.values()){
+    if (!r.hours || r.kind==="water" || r.kind==="blocked") continue;
+    const [sx,sy]=toScreen(r.cx,r.cy); if (sx<0||sy<0||sx>W||sy>H) continue;
+    const t=r.hours.toFixed(1)+"h";
+    ctx.lineWidth=3; ctx.strokeStyle="#0d171ccc"; ctx.strokeText(t,sx,sy); ctx.fillStyle="#fff"; ctx.fillText(t,sx,sy);
+  }
+  ctx.textAlign="start";
+}
+function drawTowns(){
+  ctx.font="600 13px 'Alegreya Sans',sans-serif"; ctx.textBaseline="middle";
+  const labels=view.s>=1.6 || colorBy==="terr" && view.s>=1.1, villages=view.s>=2.2;
+  for (const [name,x,y,k] of ST){
+    if (k==="v" && !villages) continue;
+    const [sx,sy]=toScreen(x,y); if (sx<-60||sy<-20||sx>W+60||sy>H+20) continue;
+    ctx.fillStyle=k==="v"?"#f3efe4":"#ffffff"; ctx.strokeStyle="#111a"; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    if (k==="t") ctx.rect(sx-4.5,sy-4.5,9,9);
+    else if (k==="c"){ ctx.moveTo(sx,sy-5.5); ctx.lineTo(sx+5.5,sy); ctx.lineTo(sx,sy+5.5); ctx.lineTo(sx-5.5,sy); ctx.closePath(); }
+    else ctx.arc(sx,sy,2.6,0,7);
+    ctx.fill(); ctx.stroke();
+    if (labels && (k!=="v" || view.s>=4)){
+      ctx.lineWidth=3; ctx.strokeStyle="#0d171cdd"; ctx.strokeText(name,sx+8,sy); ctx.fillStyle="#fff"; ctx.fillText(name,sx+8,sy);
+    }
+  }
+}
+const brushPx=()=>+$("brush").value;
+function resize(){
+  const r=stage.getBoundingClientRect(); dpr=window.devicePixelRatio||1; W=r.width; H=r.height;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  if (!viewSet) fit();
+  requestDraw();
+}
+const ro=new ResizeObserver(resize); ro.observe(stage);
+
+// ---------- editing ----------
+let loaded=false, readOnly=false, undoStack=[], redoStack=[], stroke=null, preview=null;
+const editable=()=>loaded && !readOnly && !preview;
+function setFace(L,f,v,rec){
+  const a=arr(L); if (a[f]===v) return;
+  rec && rec.d.push(f,a[f],v);
+  a[f]=v; moveFace(f); markDirty(L,f);
+}
+function changed(){ bordersDirty=true; selDirty=true; riDirty=true; requestDraw(); scheduleStats(); if (colorBy==="move") refreshMove(); }
+function refreshMove(){ // recolour the movement view once painting pauses
+  clearTimeout(riTimer);
+  riTimer=setTimeout(()=>{ if (stroke) return refreshMove(); if (colorBy!=="move") return; regionInfo(); rebuildGroups(); requestDraw(); showSel(); },250);
+}
+function applyBrush(x,y,startTer){
+  const L=stroke.L, r=brushPx()/view.s, target= mode==="erase" ? 0 : (L==="terr" ? selT : selR);
+  const ok=f=> (!$("same").checked || startTer<0 || FT[f]===startTer) && (L!=="terr" || LAND.has(FT[f]));
+  const hit=faceAt(x,y);
+  if (hit>=0 && ok(hit)) setFace(L,hit,target,stroke.rec);
+  cellsNear(x,y,r,f=>{ const dx=CX[f]-x, dy=CY[f]-y; if (dx*dx+dy*dy<=r*r && ok(f)) setFace(L,f,target,stroke.rec); });
+}
+function strokeTo(x,y){
+  const [px,py]=stroke.last, d=Math.hypot(x-px,y-py), step=Math.max(.3, brushPx()/view.s/2), n=Math.ceil(d/step);
+  for (let i=1;i<=n;i++) applyBrush(px+(x-px)*i/n, py+(y-py)*i/n, stroke.ter);
+  stroke.last=[x,y]; changed();
+}
+function endStroke(){
+  if (stroke && stroke.rec.d.length){ pushUndo(stroke.rec); flushSoon(); }
+  stroke=null; updUndo(); showSel();
+}
+function pushUndo(rec){ undoStack.push(rec); if (undoStack.length>100) undoStack.shift(); redoStack=[]; }
+function bulk(L,next){ // whole-layer change, undoable
+  const rec={L,d:[]}, a=arr(L);
+  for (let f=0;f<N;f++) if (next[f]!==a[f]) setFace(L,f,next[f],rec);
+  if (rec.d.length){ pushUndo(rec); flushSoon(); }
+  changed(); updUndo(); return rec.d.length/3;
+}
+function undoRedo(from,to,back){
+  const rec=from.pop(); if (!rec) return;
+  const d=rec.d;
+  for (let i=back?d.length-3:0; back?i>=0:i<d.length; i+=back?-3:3) setFace(rec.L, d[i], back?d[i+1]:d[i+2], null);
+  to.push(rec); changed(); updUndo(); flushSoon(); showSel();
+}
+function updUndo(){ $("undo").disabled=!undoStack.length||!editable(); $("redo").disabled=!redoStack.length||!editable(); $("newr").disabled=!editable()||layer()==="terr"; }
+function maxRegion(){ let m=0; for (let f=0;f<N;f++) if (reg[f]>m) m=reg[f]; for (const id of regionMeta.keys()) if (id>m) m=id; return m; }
+function newRegion(){ if (!editable()||layer()==="terr") return; selR=maxRegion()+1; setMode("paint"); selDirty=true; showSel(); requestDraw(); }
+
+// ---------- region suggestion ----------
+function classOf(f){ const t=FT[f]; return t===18 ? "coast" : t===19 ? "open" : t===11 ? "river" : t===25 ? "nnr" : t===22 ? "nnr|"+terr[f] : "t"+t+"|"+terr[f]; }
+const hash01 = f => { let h=(f+1)*2654435761>>>0; h^=h>>>15; h=Math.imul(h,2246822519)>>>0; h^=h>>>13; return (h>>>0)/4294967296; };
+function suggest(hours, seaMul, onlyEmpty){
+  const out=Int32Array.from(reg), cls=new Array(N), tOf=new Map();
+  for (let f=0;f<N;f++){ cls[f]=classOf(f); if (!tOf.has(cls[f])) tOf.set(cls[f],FT[f]); }
+  const mul=terrParams().mul, base=(hours*PH)**2, target=base;
+  // area that takes `hours` to cross: slower terrain gives smaller regions
+  const want = c => { const t=tOf.get(c); if (c==="coast") return base*seaMul; if (c==="open") return base*seaMul*2; if (c==="river"||c.startsWith("nnr")) return base;
+    if (!LAND.has(t)) return base*4; const k=mul[t]||1; return base/(k*k); };
+  const fluid = c => c==="coast"||c==="open"||c==="river";
+  const free=new Uint8Array(N); for (let f=0;f<N;f++) free[f]= onlyEmpty ? (reg[f]===0?1:0) : 1;
+  if (!onlyEmpty) out.fill(0);
+  let next=onlyEmpty ? maxRegion()+1 : 1;
+  const cell=Math.sqrt(target), order=[];
+  for (let f=0;f<N;f++) if (free[f]) order.push(f);
+  order.sort((a,b)=>{ const ra=Math.floor(CY[a]/cell), rb=Math.floor(CY[b]/cell); return ra-rb || (ra%2? CX[b]-CX[a] : CX[a]-CX[b]); });
+  const size=new Map(), members=new Map();
+  for (const s of order){
+    if (!free[s]) continue;
+    const c=cls[s], goal=want(c), wob=fluid(c), id=next++;
+    let area=0; const sx=CX[s], sy=CY[s], front=[s], mem=[]; free[s]=0;
+    while (front.length && area<goal){
+      let bi=0, bd=Infinity;
+      for (let i=0;i<front.length;i++){ const f=front[i]; let d=(CX[f]-sx)**2+(CY[f]-sy)**2; if (wob) d*=0.45+1.1*hash01(f); if (d<bd){bd=d;bi=i;} }
+      const f=front[bi]; front[bi]=front[front.length-1]; front.pop();
+      out[f]=id; mem.push(f); area+=AREA[f];
+      for (let k=NS[f];k<NS[f+1];k++){ const g=NB[k]; if (free[g] && cls[g]===c){ free[g]=0; front.push(g); } }
+    }
+    for (const f of front) free[f]=1;
+    size.set(id,area); members.set(id,mem);
+  }
+  for (const [id,mem] of members){
+    if (!mem.length || size.get(id)>=want(cls[mem[0]])*.4) continue;
+    let best=0, bs=Infinity;
+    for (const f of mem) for (let k=NS[f];k<NS[f+1];k++){ const g=NB[k], r=out[g]; if (r && r!==id && cls[g]===cls[f] && size.has(r) && size.get(r)<bs){ bs=size.get(r); best=r; } }
+    if (best){ for (const f of mem) out[f]=best; members.get(best).push(...mem); size.set(best,bs+size.get(id)); members.set(id,[]); size.delete(id); }
+  }
+  const remap=new Map(); let n2= onlyEmpty ? maxRegion()+1 : 1;
+  for (let f=0;f<N;f++){ const r=out[f]; if (r && (!onlyEmpty || reg[f]===0)){ if (!remap.has(r)) remap.set(r,n2++); out[f]=remap.get(r); } }
+  return out;
+}
+
+// ---------- details panel ----------
+function facesOf(a,id){ const r=[]; for (let f=0;f<N;f++) if (a[f]===id) r.push(f); return r; }
+function summary(fs,a,id){
+  let area=0, sx=0, sy=0; const byT=new Map(), nbs=new Set();
+  for (const f of fs){ area+=AREA[f]; byT.set(FT[f],(byT.get(FT[f])||0)+AREA[f]); sx+=CX[f]*AREA[f]; sy+=CY[f]*AREA[f]; }
+  for (let e=0;e<EA.length;e++){ if (EB[e]<0) continue; const x=a[EA[e]], y=a[EB[e]]; if (x===id && y>0 && y!==id) nbs.add(y); else if (y===id && x>0 && x!==id) nbs.add(x); }
+  return {area, byT, nbs, cx: area? sx/area:0, cy: area? sy/area:0};
+}
+const barsHtml=(byT,area)=>[...byT].sort((a,b)=>b[1]-a[1]).map(([t,a])=>`<div><span>${esc(terName(t))}</span><i style="width:${(a/(area||1)*150).toFixed(0)}px;background:${(TER[t]||["","#888"])[1]}"></i><em>${Math.round(a/(area||1)*100)}%</em></div>`).join("");
+const factsHtml=rows=>rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+let selCentre=null;
+function crossTime(m){ // hours at base speed, weighting each terrain's cost by its share of the area
+  if (!m.area) return "none";
+  let open=0, cost=0; const mul=terrParams().mul;
+  for (const [t,a] of m.byT) if (LAND.has(t)){ open+=a; cost+=a*(mul[t]||1); }
+  if (open<m.area*.5) return "not walkable on foot";
+  return "about "+(Math.sqrt(m.area)/PH*cost/open).toFixed(1)+" hours at base speed";
+}
+function showSel(){
+  const L=layer();
+  $("tbox").hidden = !(L==="terr" && selT); $("rbox").hidden = !(L==="reg" && selR);
+  $("none").hidden = !$("tbox").hidden || !$("rbox").hidden;
+  if (L==="terr" && selT) showTerritory(); else if (L==="reg" && selR) showRegion();
+  updUndo();
+}
+function showTerritory(){
+  const s=seatOf(selT); if (!s) return;
+  const fs=facesOf(terr,selT), m=summary(fs,terr,selT);
+  $("tsw").style.background=rgbs(terrRgb(selT));
+  $("ttitle").textContent=s.name;
+  const regs=new Set(); for (const f of fs) if (reg[f]) regs.add(reg[f]);
+  const vill=ST.filter(([n,x,y,k])=>{ if (k!=="v") return false; const f=seatFace(x,y); return f>=0 && terr[f]===selT; }).map(v=>v[0]);
+  $("tfacts").innerHTML=factsHtml([["Seat",({t:"Town",c:"Castle",v:"Village"})[s.k]],["Territory number",selT],["Faces",fs.length],["Area",Math.round(m.area)+" sq units"],["Regions inside",regs.size],["Villages",vill.length?vill.join(", "):"none"],["Bordering territories",m.nbs.size]]);
+  $("tbars").innerHTML=barsHtml(m.byT,m.area) || "<div><em>No land. Its seat may be cut off by mountains or water.</em></div>";
+  selCentre=[s.x,s.y];
+}
+function showRegion(){
+  const fs=facesOf(reg,selR), meta=regionMeta.get(selR)||{}, m=summary(fs,reg,selR);
+  $("rsw").style.background=rgbs(regRgb(selR));
+  $("rtitle").textContent= meta.name ? meta.name : "Region "+selR;
+  if (document.activeElement!==$("rname")) $("rname").value=meta.name||"";
+  if (document.activeElement!==$("rnotes")) $("rnotes").value=meta.notes||"";
+  const ts=new Map(); for (const f of fs) if (terr[f]) ts.set(terr[f],(ts.get(terr[f])||0)+AREA[f]);
+  const tMain=[...ts].sort((a,b)=>b[1]-a[1])[0];
+  let near="";
+  if (m.area){ let bd=Infinity; for (const s of SEATS){ if (s.k==="v") continue; const d=Math.hypot(s.x-m.cx,s.y-m.cy); if (d<bd){bd=d; near=s.name+" ("+Math.round(d)+" away)";} } }
+  const inside=ST.filter(([nm,x,y])=>{ const f=faceAt(x,y); return f>=0 && reg[f]===selR; }).map(s=>s[0]);
+  if (riDirty) regionInfo();
+  const ri=RI.get(selR), sh=ri ? [...ri.shore] : [];
+  const WNAME={18:"coastal sea",19:"open sea",11:"a river",25:"water under a bridge"};
+  const portNames=ps=>ps.map(p=>p.name).join(", ");
+  const shore = !ri ? "none" : ri.kind==="water" ? (sh.includes(-1) ? "touches land: a fleet can land here (2 hours)" : "open water, no land")+(ri.docks.length?". Fleets dock here for "+portNames(ri.docks):"") :
+    ri.ports.length ? "a port: "+portNames(ri.ports)+". Ships can be boarded here" :
+    sh.length ? "borders "+sh.filter(t=>t>0).map(t=>WNAME[t]||"water").join(" and ")+": a landing shore" : "inland";
+  $("rfacts").innerHTML=factsHtml([["Region number",selR],["Block",blockKind(ri)],["Shore",shore],...(ri&&ri.villages.length?[["Villages",ri.villages.join(", ")]]:[]),["Territory",tMain?seatOf(tMain[0]).name+(ts.size>1?" (and "+(ts.size-1)+" more)":""):"none"],["Faces",fs.length],["Area",Math.round(m.area)+" sq units"],["Across","about "+Math.round(Math.sqrt(m.area))+" units"],["Time to cross",crossTime(m)],["Neighbours",m.nbs.size],["Contains",inside.length?inside.join(", "):"no settlement"],["Nearest town or castle",near||"none"]]);
+  $("rbars").innerHTML=barsHtml(m.byT,m.area) || `<div><em>Empty. Paint some faces into it.</em></div>`;
+  $("rclear").disabled=!fs.length||!editable();
+  $("rname").disabled=$("rnotes").disabled=!editable();
+  selCentre=[m.cx,m.cy];
+}
+let nameTimer=null;
+function saveMeta(){
+  clearTimeout(nameTimer);
+  nameTimer=setTimeout(()=>{
+    if (!selR||!editable()) return;
+    const m={name:$("rname").value.trim(), notes:$("rnotes").value.trim()};
+    regionMeta.set(selR,m); $("rtitle").textContent=m.name||"Region "+selR;
+    writeMeta(selR,m);
+  },600);
+}
+
+// ---------- territory sliders and preview ----------
+function updTerrLabels(){
+  const p=terrParams();
+  const hrs=(id,u)=>{ const v=+$(id).value; return `${v} hour${v===1?"":"s"} (${Math.round(u)} units)`; };
+  $("trad-v").textContent=hrs("trad",p.town); $("tcas-v").textContent=hrs("tcas",p.castle); $("tvil-v").textContent=hrs("tvil",p.village);
+  $("cpush-v").textContent=`${p.push.c.toFixed(2)}× a village's`; $("tpush-v").textContent=`${p.push.t.toFixed(2)}× a village's`;
+  $("tfor-v").textContent=`costs ${p.mul[4].toFixed(1)}× (reach ${Math.round(100/p.mul[4])}%)`;
+  $("tdes-v").textContent=`costs ${p.mul[2].toFixed(1)}× (reach ${Math.round(100/p.mul[2])}%)`;
+  $("tste-v").textContent=`costs ${p.mul[5].toFixed(2)}× (reach ${Math.round(100/p.mul[5])}%)`;
+}
+function terrInfo(a){
+  let land=0, owned=0; const ids=new Set();
+  for (let f=0;f<N;f++) if (LAND.has(FT[f])){ land+=AREA[f]; if (a[f]){ owned+=AREA[f]; ids.add(a[f]); } }
+  const empty=SEATS.filter(s=>!ids.has(s.id)).map(s=>s.name);
+  return `<b>${ids.size}</b> of ${SEATS.length} territories hold <b>${Math.round(owned/land*100)}%</b> of the open land; ${Math.round(100-owned/land*100)}% is wilds.` + (empty.length ? ` No land for ${esc(empty.slice(0,4).join(", "))}${empty.length>4?" and "+(empty.length-4)+" more":""}.` : "");
+}
+function startPreview(){
+  if (!loaded || readOnly) return;
+  if (!preview) preview={saved:Int32Array.from(terr), colorBy};
+  terr.set(computeTerritories(terrParams()));
+  if (colorBy!=="terr") setColour("terr"); else { rebuildGroups(); requestDraw(); }
+  $("tinfo").innerHTML=terrInfo(terr); stats();
+  $("tprev").hidden=true; $("tapply").hidden=$("tdisc").hidden=false; $("banner").hidden=false;
+  showMsg(); updUndo(); showSel();
+}
+function endPreview(apply){
+  if (!preview) return;
+  const next=Int32Array.from(terr); terr.set(preview.saved); preview=null;
+  rebuildGroups();
+  if (apply) bulk("terr",next);
+  $("tprev").hidden=false; $("tapply").hidden=$("tdisc").hidden=true; $("banner").hidden=true;
+  $("tinfo").innerHTML= hasAny(terr) ? terrInfo(terr) : "";
+  changed(); updUndo(); showSel(); showMsg();
+}
+for (const id of ["trad","tcas","tvil","cpush","tpush","tfor","tdes","tste","tstr"]) $(id).addEventListener("input",()=>{ setStreams(); updTerrLabels(); if (preview) startPreview(); else if (colorBy==="terr"){ rebuildGroups(); requestDraw(); } });
+$("tprev").onclick=startPreview; $("tapply").onclick=()=>endPreview(true); $("tdisc").onclick=()=>endPreview(false);
+
+// ---------- stats ----------
+let statsTimer=null;
+const hasAny=a=>{ for (let f=0;f<N;f++) if (a[f]) return true; return false; };
+function scheduleStats(){ clearTimeout(statsTimer); statsTimer=setTimeout(stats,250); }
+function stats(){
+  if (!N) return;
+  const ids=new Set(), tids=new Set(); let painted=0;
+  for (let f=0;f<N;f++){ if (reg[f]){ ids.add(reg[f]); painted++; } if (terr[f]) tids.add(terr[f]); }
+  $("stats").innerHTML=`<span><b>${tids.size}</b> territories</span><span><b>${ids.size.toLocaleString()}</b> regions</span><span><b>${Math.round(painted/N*100)}%</b> of ${N.toLocaleString()} faces in a region</span>`;
+  showMsg();
+}
+function showMsg(){
+  const m=$("msg");
+  if (!N) return;
+  if (!loaded && !readOnly && db!==null){ m.hidden=false; $("msg-h").textContent="Loading saved regions"; $("msg-p").textContent=loadNote; $("msg-b").hidden=true; return; }
+  if (!preview && editable() && !hasAny(reg) && !hasAny(terr)){
+    m.hidden=false; $("msg-h").textContent="Start with territories";
+    $("msg-p").textContent="Each town, castle and village claims the land it can reach. Preview them, tune the sliders in the side panel, apply, then suggest small regions inside them.";
+    $("msg-b").textContent="Preview territories"; $("msg-b").hidden=false; return;
+  }
+  m.hidden=true;
+}
+$("msg-b").onclick=startPreview;
+
+// ---------- saving (db) ----------
+let db=undefined, dirty=new Set(), inflight=new Set(), flushTimer=null, loadNote="Fetching regions…";
+const pending=new Map();
+function markDirty(L,f){ dirty.add(L+":"+Math.floor(f/CHUNK)); }
+function flushSoon(){ clearTimeout(flushTimer); flushTimer=setTimeout(flush,700); setSave("Saving…"); }
+function setSave(t,bad){ const s=$("save"); s.textContent=t; s.classList.toggle("bad",!!bad); }
+async function writeChunk(key){
+  if (inflight.has(key)) return;
+  const [L,cs]=key.split(":"), c=+cs;
+  inflight.add(key); dirty.delete(key);
+  try{ await db.doc(COLS[L]+"/c"+c).set({f:Array.from(arr(L).subarray(c*CHUNK, Math.min(N,(c+1)*CHUNK)))}); }
+  catch(e){ inflight.delete(key); dirty.add(key); return onWriteError(e); }
+  inflight.delete(key);
+  if (dirty.has(key)) await writeChunk(key);
+}
+async function flush(){
+  if (!db){ setSave(db===null?"Not saved: shared saving isn't available here":"Not connected", true); return; }
+  await Promise.all([...dirty].map(writeChunk));
+  if (!dirty.size && !inflight.size) setSave("All changes saved");
+}
+async function writeMeta(id,m){
+  if (!db) return;
+  setSave("Saving…");
+  try{ if (!m.name && !m.notes) await db.doc("regions/r"+id).delete(); else await db.doc("regions/r"+id).set(m); setSave("All changes saved"); }
+  catch(e){ onWriteError(e); }
+}
+function onWriteError(e){
+  if (e && e.code==="invalid_argument"){ readOnly=true; setSave("View only: you can look but not change regions",true); updUndo(); showSel(); }
+  else if (e && e.code==="quota_exceeded") setSave("Storage is full, changes aren't saving",true);
+  else { setSave("Couldn't save, retrying…",true); setTimeout(flush,3000); }
+}
+function applyChunk(L,c,a){
+  if (!N){ pending.set(L+":"+c,a); return false; }
+  if (dirty.has(L+":"+c)||inflight.has(L+":"+c)) return false;
+  const target = (L==="terr" && preview) ? preview.saved : arr(L);
+  let ch=false;
+  for (let i=0;i<a.length && c*CHUNK+i<N;i++){ const f=c*CHUNK+i, v=a[i]|0; if (target[f]!==v){ target[f]=v; if (target===arr(L)) moveFace(f); ch=true; } }
+  return ch;
+}
+async function connect(){
+  try{ db = window.claude && window.claude.use ? await window.claude.use("db") : null; }catch(e){ db=null; }
+  if (!db){ loaded=true; setSave("Not saved: shared saving isn't available here",true); updUndo(); stats(); return; }
+  const timer=setTimeout(()=>{ if (!loaded){ loadNote="Can't reach the saved regions yet. Editing unlocks once they load."; setSave("Can't reach saved regions",true); showMsg(); } },10000);
+  const ready={reg:false, terr:false};
+  for (const L of ["reg","terr"]) db.collection(COLS[L]).onSnapshot(snap=>{
+    let ch=false;
+    for (const d of snap.docs){ const m=/^c(\d+)$/.exec(d.id), v=d.data(); if (m && v && Array.isArray(v.f)) ch=applyChunk(L,+m[1],v.f)||ch; }
+    if (!snap.metadata.fromCache) ready[L]=true;
+    if (ready.reg && ready.terr && !loaded){ clearTimeout(timer); loaded=true; setSave("All changes saved"); }
+    if (ch){ changed(); } else scheduleStats();
+    showSel();
+  }, ()=>{ clearTimeout(timer); setSave("Lost the connection to saved regions",true); });
+  db.collection("regions").onSnapshot(snap=>{
+    const m=new Map();
+    for (const d of snap.docs){ const k=/^r(\d+)$/.exec(d.id); if (k){ const v=d.data(); m.set(+k[1],{name:String(v.name||""),notes:String(v.notes||"")}); } }
+    regionMeta=m; showSel();
+  }, ()=>{});
+}
+
+// ---------- comments ----------
+let ca=null, commentOn=false, threads=[];
+function anchorName(x,y){ const f=faceAt(x,y), r=f>=0?reg[f]:0; return (r? "Region "+r : "Map")+" at "+x.toFixed(1)+", "+y.toFixed(1); }
+function parseAnchor(a){ const m=/at (-?[\d.]+), (-?[\d.]+)$/.exec(a||""); return m? [+m[1],+m[2]] : null; }
+function docPoint(x,y){ const [sx,sy]=toScreen(x,y), r=cv.getBoundingClientRect(); return {x:r.left+sx+scrollX, y:r.top+sy+scrollY}; }
+function placePins(){
+  if (!ca) return;
+  const map={};
+  for (const t of threads){ const p=parseAnchor(t.anchor); if (!p){ map[t.id]=null; continue; } const [sx,sy]=toScreen(p[0],p[1]); map[t.id]= sx<0||sy<0||sx>W||sy>H ? null : docPoint(p[0],p[1]); }
+  try{ ca.placed(map); }catch(e){}
+}
+function describe(x,y){ const f=faceAt(x,y); if (f<0) return {label:"Off the map"}; const r=reg[f], m=regionMeta.get(r), t=terr[f];
+  return {label:(r?(m&&m.name?m.name:"Region "+r):"Unpainted")+", "+terName(FT[f])+(t?", "+seatOf(t).name+" territory":""), detail:"face "+f+", terrain "+terName(FT[f])+" ("+FT[f]+"), region "+r+", territory "+t+", map position "+x.toFixed(1)+", "+y.toFixed(1)}; }
+async function setupComments(){
+  let cm=null; try{ cm=window.claude && window.claude.use ? await window.claude.use("comments") : null; }catch(e){}
+  if (!cm || !cm.customAnchors) return;
+  try{
+    ca=await cm.customAnchors({
+      mode:on=>{ commentOn=on; if (!on) threads=[]; cv.style.cursor=on?"crosshair":""; },
+      threads:list=>{ threads=list; placePins(); },
+      reveal:id=>{ const t=threads.find(t=>t.id===id), p=t&&parseAnchor(t.anchor); if (p){ view.cx=p[0]; view.cy=p[1]; view.s=Math.max(view.s,3); requestDraw(); } }
+    });
+    $("rcomment").hidden=false;
+  }catch(e){ ca=null; }
+}
+
+// ---------- input ----------
+let cursor=null, panning=null, pointers=new Map(), pinch=null;
+function setMode(m){ mode=m; for (const k of ["paint","erase","pick","pan"]) $("t-"+k).setAttribute("aria-pressed",String(k===m)); cv.style.cursor= m==="pan"?"grab":""; requestDraw(); }
+for (const k of ["paint","erase","pick","pan"]) $("t-"+k).onclick=()=>setMode(k);
+function setColour(c){ colorBy=c; for (const [id,v] of [["v-reg","reg"],["v-ter","ter"],["v-terr","terr"],["v-move","move"]]) $(id).setAttribute("aria-pressed",String(c===v)); rebuildGroups(); requestDraw(); showSel(); }
+$("v-reg").onclick=()=>setColour("reg"); $("v-ter").onclick=()=>setColour("ter"); $("v-terr").onclick=()=>setColour("terr"); $("v-move").onclick=()=>setColour("move");
+$("towns").onchange=e=>{ showTowns=e.target.checked; requestDraw(); };
+$("brush").oninput=requestDraw;
+$("newr").onclick=newRegion;
+$("undo").onclick=()=>editable()&&undoRedo(undoStack,redoStack,true);
+$("redo").onclick=()=>editable()&&undoRedo(redoStack,undoStack,false);
+const local=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+function flash(t){ $("hover").textContent=t; }
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("pointerdown",e=>{
+  cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId,local(e));
+  if (pointers.size===2){ if (stroke) endStroke(); const [a,b]=[...pointers.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]), s:view.s, w:toWorld((a[0]+b[0])/2,(a[1]+b[1])/2)}; panning=null; return; }
+  const [sx,sy]=local(e), [x,y]=toWorld(sx,sy);
+  if (commentOn && ca && e.button===0){ ca.compose(anchorName(x,y), {x:e.pageX,y:e.pageY}, describe(x,y)).catch(()=>{}); return; }
+  if (e.button===2||e.button===1||mode==="pan"){ panning={sx,sy,cx:view.cx,cy:view.cy}; cv.style.cursor="grabbing"; return; }
+  const L=layer(), f=faceAt(x,y);
+  if (mode==="pick"){ if (L==="terr") selT= f>=0 ? terr[f] : 0; else selR= f>=0 ? reg[f] : 0; selDirty=true; showSel(); requestDraw(); return; }
+  if (!editable()){ if (preview) flash("Apply or discard the preview first"); return; }
+  if (mode==="paint" && L==="terr" && !selT){ flash("Pick a territory first, then paint with it"); return; }
+  if (mode==="paint" && L==="reg" && !selR){ selR=maxRegion()+1; showSel(); }
+  stroke={L, rec:{L,d:[]}, last:[x,y], ter: f>=0?FT[f]:-1};
+  applyBrush(x,y,stroke.ter); changed();
+});
+cv.addEventListener("pointermove",e=>{
+  const p=local(e); if (pointers.has(e.pointerId)) pointers.set(e.pointerId,p);
+  if (pinch && pointers.size===2){ const [a,b]=[...pointers.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); view.s=Math.max(.3,Math.min(60,pinch.s*d/pinch.d)); const m=[(a[0]+b[0])/2,(a[1]+b[1])/2]; view.cx=pinch.w[0]-(m[0]-W/2)/view.s; view.cy=pinch.w[1]+(m[1]-H/2)/view.s; requestDraw(); return; }
+  cursor=p; const [x,y]=toWorld(p[0],p[1]);
+  if (panning){ view.cx=panning.cx-(p[0]-panning.sx)/view.s; view.cy=panning.cy+(p[1]-panning.sy)/view.s; requestDraw(); return; }
+  if (stroke) strokeTo(x,y);
+  const f=faceAt(x,y);
+  if (f>=0){ const r=reg[f], m=regionMeta.get(r), t=terr[f];
+    flash(`${terName(FT[f])}${!LAND.has(FT[f])&&!WATER.has(FT[f])?" (impassable)":""} · ${t?seatOf(t).name:(LAND.has(FT[f])?"wilds":"no territory")} · ${r?(m&&m.name?m.name:"region "+r):"no region"} · face ${f} · ${x.toFixed(0)}, ${y.toFixed(0)}`); }
+  else flash("");
+  requestDraw();
+});
+const up=e=>{ pointers.delete(e.pointerId); if (pointers.size<2) pinch=null; if (panning){ panning=null; cv.style.cursor=mode==="pan"?"grab":""; } if (stroke) endStroke(); };
+cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+cv.addEventListener("pointerleave",()=>{ cursor=null; flash(""); requestDraw(); });
+cv.addEventListener("wheel",e=>{
+  e.preventDefault(); const [sx,sy]=local(e), [x,y]=toWorld(sx,sy);
+  view.s=Math.max(.3,Math.min(60,view.s*Math.exp(-e.deltaY*.0015)));
+  view.cx=x-(sx-W/2)/view.s; view.cy=y+(sy-H/2)/view.s; requestDraw();
+},{passive:false});
+addEventListener("keydown",e=>{
+  if (e.key==="Escape"){ $("sdlg").hidden=true; $("cdlg").hidden=true; return; }
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type!=="range" && document.activeElement.type!=="checkbox") return;
+  const k=e.key.toLowerCase();
+  if ((e.ctrlKey||e.metaKey) && k==="z"){ e.preventDefault(); if (editable()) e.shiftKey?undoRedo(redoStack,undoStack,false):undoRedo(undoStack,redoStack,true); return; }
+  if ((e.ctrlKey||e.metaKey) && k==="y"){ e.preventDefault(); if (editable()) undoRedo(redoStack,undoStack,false); return; }
+  if (e.ctrlKey||e.metaKey||e.altKey) return;
+  if (k==="b") setMode("paint"); else if (k==="e") setMode("erase"); else if (k==="i") setMode("pick"); else if (k==="h") setMode("pan");
+  else if (k==="n") newRegion();
+  else if (k==="[" || k==="]"){ const b=$("brush"); b.value=+b.value+(k==="]"?2:-2); requestDraw(); }
+});
+$("rname").oninput=saveMeta; $("rnotes").oninput=saveMeta;
+$("rcomment").onclick=()=>{ if (!ca||!selCentre) return; const [x,y]=selCentre; view.cx=x; view.cy=y; requestDraw(); requestAnimationFrame(()=>ca.compose(anchorName(x,y), docPoint(x,y), describe(x,y)).catch(()=>{})); };
+$("rclear").onclick=()=>{ $("cdlg-p").textContent=`All ${facesOf(reg,selR).length} faces of ${$("rtitle").textContent} leave it and become unpainted. You can undo this.`; $("cdlg").hidden=false; $("cgo").focus(); };
+$("ccancel").onclick=()=>$("cdlg").hidden=true;
+$("cgo").onclick=()=>{ $("cdlg").hidden=true; const nr=Int32Array.from(reg); for (let f=0;f<N;f++) if (nr[f]===selR) nr[f]=0; bulk("reg",nr); showSel(); };
+$("find").addEventListener("change",e=>{ const q=e.target.value.trim().toLowerCase(); const s=ST.find(s=>s[0].toLowerCase()===q)||ST.find(s=>s[0].toLowerCase().startsWith(q)); if (s){ view.cx=s[1]; view.cy=s[2]; view.s=Math.max(view.s,5); requestDraw(); } });
+function openSuggest(){ if (!editable()) return; updSugg(); $("sdlg").hidden=false; $("sgo").focus(); }
+function updSugg(){ const a=+$("starea").value, m=+$("stsea").value; $("starea-v").textContent=`${a} hour${a===1?"":"s"} (≈${Math.round(a*PH)} units across on plain)`; $("stsea-v").textContent=m+"×";
+  $("sdlg-n").textContent= ($("sc-all").checked ? "Replaces every region, including ones you painted and their numbering. Names stay attached to numbers, so check them after." : "Keeps everything already painted and fills the rest.") + (hasAny(terr) ? " Regions stay inside territories." : " No territories yet, so regions ignore them; applying territories first is better.") + " You can undo this."; }
+for (const id of ["starea","stsea","sc-all","sc-empty"]) $(id).addEventListener("input",updSugg);
+$("sugg").onclick=openSuggest; $("scancel").onclick=()=>$("sdlg").hidden=true;
+$("sgo").onclick=()=>{ $("sdlg").hidden=true; const n=bulk("reg",suggest(+$("starea").value, +$("stsea").value, $("sc-empty").checked)); setSave(n?"Saving…":"Nothing to change"); if (colorBy==="terr") setColour("reg"); showSel(); };
+$("key").innerHTML=Object.entries(TER).map(([t,[n,c]])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join("");
+
+// ---------- boot ----------
+function hotState(){ return {view, mode, colorBy, selR, selT, showTowns, brush:+$("brush").value}; }
+async function start(saved){
+  if (saved && saved.view){ view=saved.view; viewSet=true; mode=saved.mode||mode; colorBy=saved.colorBy||colorBy; selR=saved.selR||0; selT=saved.selT||0; showTowns=saved.showTowns!==false; if (saved.brush) $("brush").value=saved.brush; }
+  try{ window.claude?.hot?.snapshot(hotState); }catch(e){}
+  setMode(mode); $("towns").checked=showTowns; updTerrLabels();
+  connect(); setupComments();
+  const res=await fetch("map.json");
+  const reader=res.body.getReader(), parts=[]; let got=0;
+  for(;;){ const {done,value}=await reader.read(); if (done) break; parts.push(value); got+=value.length; $("stats").textContent=`Loading the map… ${(got/1024).toFixed(0)} KB`; }
+  const buf=new Uint8Array(got); let o=0; for (const p of parts){ buf.set(p,o); o+=p.length; }
+  prepare(JSON.parse(new TextDecoder().decode(buf)));
+  for (const [key,a] of pending){ const [L,c]=key.split(":"); applyChunk(L,+c,a); }
+  $("places").innerHTML=ST.filter(s=>s[3]!=="v").map(s=>`<option value="${esc(s[0])}">`).join("");
+  setColour(colorBy);
+  if (!viewSet) fit();
+  if (hasAny(terr)) $("tinfo").innerHTML=terrInfo(terr);
+  stats(); showSel(); requestDraw();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

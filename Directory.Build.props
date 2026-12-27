@@ -1,0 +1,8 @@
+<Project>
+  <!-- Every project below this folder reads this file. The .NET 10 SDK's Source Link for GitHub refuses the 64-character
+       commit ids of a SHA-256 repository ("is not a valid commit hash") and stops the build. We publish no debugging
+       symbols, so it is off. The version information of a library still carries the commit id. -->
+  <PropertyGroup>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>

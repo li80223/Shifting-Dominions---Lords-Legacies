@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grapple • A10 control study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#efe3c5;font:16px Georgia,serif}button,select{font:inherit;color:inherit;background:#202324;border:1px solid #796342;padding:.48em .9em;cursor:pointer}button:hover,select:hover,button:focus-visible,select:focus-visible{background:#38352c;border-color:#f3ce86}button:disabled{opacity:.65;cursor:default}button.active{box-shadow:inset 0 -2px #e2ba75;color:#ffe6b2;background:#353026}
+main{height:calc(100svh - 66px);min-height:480px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#384657,#151c21 75%);text-align:center;user-select:none}
+#fight,#attack{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);height:85%;max-width:100%;object-fit:contain;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+main:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#101419 0%,transparent 24%,transparent 66%,#101419 98%),radial-gradient(ellipse at center,transparent 37%,#070908ab)}
+header{position:absolute;top:3%;width:100%;text-shadow:0 2px 5px black}
+.small,footer,button,select,kbd{font:600 12px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.06em}
+.small{color:#d9b77c;letter-spacing:.2em;text-transform:uppercase}
+.crown{display:flex;align-items:center;justify-content:center;gap:14px}
+.crown:before,.crown:after{content:'';width:9vw;height:1px;background:linear-gradient(90deg,transparent,#d2ab6c)}
+.crown:after{transform:rotate(180deg)}
+h1{margin:.12em 0 .1em;font-size:clamp(26px,4.5vh,46px);font-weight:normal;letter-spacing:.035em;color:#fff0d1}
+#info{font:15px 'Segoe UI',sans-serif;color:#dfdacc}
+.d{position:absolute;top:47%;width:30%;transform:translateY(-50%);text-shadow:0 2px 3px #000}
+#left{left:0}#right{right:0}
+.dial{position:relative;width:clamp(124px,min(16vw,26vh),230px);aspect-ratio:1;margin:10px auto;background:url('png/dial.png') center/contain;filter:drop-shadow(0 5px 8px #0007)}
+.dial img{position:absolute;left:50%;transform-origin:center;translate:-50% 0}
+.turn{position:absolute;inset:0}
+#target img,#escape img{width:29%;top:13%}
+#aim img{width:23%;top:0%;filter:drop-shadow(0 0 4px #000)}
+.dot{position:absolute;top:50%;left:50%;width:8%;aspect-ratio:1;background:#e6cfa0;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #181209;outline:1px solid #9f844b}
+#left.good .dial{filter:drop-shadow(0 0 9px #ecc074b8)}
+#escape{opacity:.4}#right.good #escape{opacity:1}
+.d h2{font-size:clamp(17px,1.6vw,26px);font-weight:normal;margin:5px 0}
+.note{font:14px/1.6 'Segoe UI',sans-serif;color:#dfdacc}
+#right .small{color:#8cdbcd}
+kbd{padding:2px 6px;border:1px solid #9f8a66;border-radius:3px;background:#1e2020;color:#fff4da;display:inline-block}
+kbd.down{background:#24655d;border-color:#8ae2d6}
+#status{position:absolute;bottom:2.8%;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+#meter{width:clamp(344px,40vw,590px);position:relative;aspect-ratio:512/36;background:url('png/control-frame.png') center/100% 100%}
+#track{position:absolute;inset:30.55% 4.29%}
+#fill{position:absolute;height:100%;left:50%;width:0;background:url('png/player.png') center/100% 100%}
+#needle{position:absolute;height:320%;top:-110%;left:50%;transform:translateX(-50%)}
+.tick{position:absolute;top:-15%;height:130%;border-left:2px solid #f9e3ae96}
+#labels{display:flex;justify-content:space-between;width:clamp(344px,40vw,590px);align-items:center}
+#labels span:first-child{color:#eea689}#labels span:last-child{color:#90ddcc}
+#prompt{display:flex;align-items:center;justify-content:center;gap:9px;min-height:38px;text-shadow:0 1px 4px #000}
+#badge{width:32px}#prompt button{font-size:13px;color:#ffe5ae}
+#mainAction{border-color:#dbb977;background:#483b26}
+footer{height:66px;display:flex;align-items:center;justify-content:center;gap:14px;border-top:1px solid #62533b;background:#151819;color:#dac69e}
+nav{display:flex;gap:4px}footer label{display:flex;align-items:center;gap:7px}
+footer span{color:#aaa69c}footer b{letter-spacing:.2em;color:#d2b077;font-size:11px}
+[hidden]{display:none!important}
+@media(max-width:920px){footer{gap:7px}footer b,footer span{display:none}.note{font-size:12px}.small{font-size:10px}#fight,#attack{height:80%}}
+@media(max-width:650px){main{height:calc(100svh - 108px);min-height:570px} #prompt{flex-wrap:wrap;gap:3px}#prompt button{font-size:11px;padding:4px}footer{height:auto;min-height:108px;flex-wrap:wrap;padding:8px}nav{order:-1;width:100%;justify-content:center}footer button,footer select{padding:6px}.d{top:62%;width:46%}.dial{width:102px;margin:4px auto}#fight,#attack{top:32%;height:42%}#status{bottom:1.5%}#meter,#labels{width:90%}#info{font-size:13px}#prompt{font-size:14px}}
+</style></head>
+<body>
+<main id="stage">
+<video id="fight" muted loop playsinline autoplay poster="../A10-hold/preview/Review.png" src="../A10-hold/preview/review.mp4"></video>
+<header><div class="small crown" id="phase">Opening hold</div><h1 id="title">Contest the grip</h1><div id="info"></div></header>
+<section class="d" id="left"><div class="small">Offense</div>
+<div class="dial" id="mouseDial"><div id="target" class="turn"><img alt="Opponent escape arrow" src="png/escape.png"></div><div class="turn" id="aim"><img alt="Your tracking marker" src="png/tracker.png"></div><div class="dot"></div></div>
+<h2 id="trackText">Follow the gold arrow</h2><div class="note">Aim the mouse around this dial</div></section>
+<section class="d" id="right"><div class="small">Defense</div><div class="dial" id="keyDial"><div class="turn" id="escape"><img alt="Your escape direction" src="png/defend.png"></div><div class="dot"></div></div>
+<h2 id="escapeText">Choose your escape</h2><div class="note"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> &nbsp; Change direction</div></section>
+<section id="status"><div id="labels" class="small"><span id="enemy">Opponent</span><span id="state">Control</span><span id="you">You</span></div>
+<div id="meter"><div id="track"><div id="fill"></div><i class="tick" style="left:25%"></i><i class="tick" style="left:75%"></i><img id="needle" src="png/needle.png" alt="Control position"></div></div>
+<div id="prompt" aria-live="polite"><img id="badge" alt="" src="png/locked.png"><span id="actionText"></span><button id="mainAction">Begin</button><button id="extra" hidden></button><button id="stab" hidden>Stab</button><button id="blunt" hidden>Blunt hit</button></div></section>
+</main>
+<footer><b>U7 · PREVIEW</b><nav aria-label="Inspect HUD states"><button data-mode="0">Hold</button><button data-mode="1">I · Strike</button><button data-mode="2">II · Takedown</button><button data-mode="3">Mount</button></nav>
+<label>Strength <select id="strength"><option value=".8">Weaker</option><option selected value="1">Equal</option><option value="1.25">Stronger</option></select></label>
+<button id="reset">Reset</button><span>R</span></footer>
+<script>
+const embedded = null
+const $=id=>document.getElementById(id)
+const icon=name=>embedded?.[name]||'png/'+name+'.png'
+const keys=new Set(), names=['North','Northeast','East','Southeast','South','Southwest','West','Northwest']
+let mode,score,active,elapsed,energy,aim,escapeDir,target,dodgeAt,previous,notice=0
+const direction=(x,y)=>Math.round(Math.atan2(x,-y)*4/Math.PI+8)%8
+const level=x=>Math.abs(x)>=1?2:Math.abs(x)>=.5?1:0
+const headings=['Contest the grip','Weapon control','Takedown ready','Mounted control','Hold ended']
+const strikes={slash:[28,46,'Sword slash'],stab:[0,16,'Sword thrust'],blunt:[120,138,'Blunt head strike']}
+let viewing=false,testing=true
+const attack=document.createElement('video')
+attack.preload='auto';attack.muted=true;attack.playsInline=true
+attack.src='../A15-A16-strikes/preview/full-speed.mp4'
+attack.id='attack';attack.hidden=true
+$('fight').after(attack)
+function stopClip(){
+ viewing=false;attack.pause();attack.hidden=true;$('fight').hidden=false
+}
+function playClip(name){
+ if(testing || attack.error || attack.readyState<1)return
+ const [from,to]=strikes[name]
+ viewing=true;attack.currentTime=from/30
+ attack.onseeked=()=>{
+  if(!viewing)return
+  $('fight').hidden=true;attack.hidden=false
+  attack.play().catch(stopClip)
+  function finish(){
+   if(!viewing)return
+   if(attack.currentTime>=to/30)stopClip()
+   else requestAnimationFrame(finish)
+  }
+  requestAnimationFrame(finish)
+ }
+}
+function render(){
+ const mounted=mode===3,done=mode===4,losing=score<0
+ $('phase').textContent=['Opening hold','Tier I','Tier II','Top position','Round complete'][mode]
+ $('title').textContent=losing&&mode===1?'Opponent has control':headings[mode]
+ $('info').textContent=done?notice:mounted?'Attack until stamina runs out or exit. Hold footage is a placeholder.':mode===2?'Middle mouse to take down. One-handed attacks remain available.':mode===1?(losing?'Keep tracking to regain control.':'Strike now or keep tracking for a takedown.'):'Movement and attacks locked until one fighter gains control.'
+ $('left').hidden=$('right').hidden=mode>=2
+ $('target').style.transform='rotate('+target*45+'deg)'
+ $('aim').style.transform='rotate('+aim*45+'deg)'
+ $('escape').style.transform='rotate('+Math.max(0,escapeDir)*45+'deg)'
+ $('left').classList.toggle('good',aim===target)
+ $('right').classList.toggle('good',escapeDir>=0)
+ $('trackText').textContent=aim===target?'Tracking · '+names[target]:'Follow the gold arrow'
+ $('escapeText').textContent=escapeDir<0?'Choose your escape':names[escapeDir]+' · escape'
+ document.querySelectorAll('kbd').forEach(k=>k.classList.toggle('down',keys.has(k.textContent)))
+ $('enemy').textContent=mounted?'Stamina':'Opponent'
+ $('you').textContent=mounted?Math.ceil(energy*100)+'%':'You'
+ $('state').textContent=mounted?'':active?(4-elapsed).toFixed(1)+' s':done?'Finished':'Control'
+ const pos=mounted?100*energy:50+50*score
+ $('needle').style.left=pos+'%'
+ $('fill').style.left=(mounted?0:Math.min(pos,50))+'%'
+ $('fill').style.width=(mounted?pos:Math.abs(pos-50))+'%'
+ $('fill').style.backgroundImage='url("'+icon(mounted?'stamina':losing?'rival':'player')+'")'
+ document.querySelectorAll('.tick').forEach(t=>t.hidden=mounted)
+ $('badge').src=icon(['locked','strike','takedown','mount','locked'][mode])
+ const enabled=mode>0&&mode<4&&!losing
+ $('actionText').textContent=done?'Try another hold':mounted?'Top position':mode===2?'':enabled?'One hand':active?'Attacks locked':'Ready to grapple'
+ $('mainAction').hidden=active&&!enabled
+ $('mainAction').textContent=done?'Again':mounted?'Attack':mode===2?'Takedown · MMB':enabled?'Slash · LMB':'Begin'
+ $('stab').hidden=$('blunt').hidden=!(enabled&&!mounted)
+ $('extra').hidden=!(mounted||mode===2)
+ $('extra').textContent=mounted?'Exit mount':'Slash · LMB'
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',+b.dataset.mode===mode))
+}
+function inspect(n){
+ stopClip()
+ mode=n;score=[0,.64,1,1][n];elapsed=0;energy=1;active=false
+ target=1;aim=7;escapeDir=-1;dodgeAt=-1;keys.clear();render()
+}
+function end(text){notice=text;mode=4;active=false;render()}
+function begin(){inspect(0);active=true;previous=performance.now();render()}
+function strike(kind='slash'){
+ if(mode===3){energy=Math.max(0,energy-.25);if(!energy)return end('Stamina exhausted. Mount released.');render()}
+ else if((mode===1||mode===2)&&score>0){end(strikes[kind][2]);playClip(kind)}
+}
+function mainAction(){
+ if(mode===2)inspect(3)
+ else if(mode===0&&!active||mode===4)begin()
+ else strike()
+}
+function changeEscape(){
+ const x=Number(keys.has('D'))-Number(keys.has('A')),y=Number(keys.has('S'))-Number(keys.has('W'))
+ const next=x||y?direction(x,y):-1
+ if(next!==escapeDir&&next>=0)dodgeAt=elapsed
+ escapeDir=next;render()
+}
+function advance(dt){
+ elapsed=Math.min(4,elapsed+dt)
+ target=[1,3,6,0,5][Math.floor(elapsed/.8)%5]
+ const tracking=aim===target,defending=escapeDir>=0&&elapsed-dodgeAt<.55
+ const factor=Number($('strength').value)
+ score=Math.max(-1,Math.min(1,score+dt*((tracking ? .92*factor : 0)-(defending ? .06 : .36)/factor)))
+ mode=level(score)
+ if(score<=-1)return end('Opponent won the grip.')
+ if(score>=1)active=false
+ else if(elapsed>=4)return end(score>=.5?'Control won.':'The hold expired.')
+ render()
+}
+function frame(now){
+ if(active){advance(Math.min(.08,Math.max(0,(now-previous)/1000)));previous=now}
+ requestAnimationFrame(frame)
+}
+$('stage').onpointermove=e=>{
+ if(mode>1)return
+ const rect=$('mouseDial').getBoundingClientRect()
+ const dx=e.clientX-rect.x-rect.width/2,dy=e.clientY-rect.y-rect.height/2
+ if(Math.hypot(dx,dy)>10){aim=direction(dx,dy);render()}
+}
+$('stage').onmousedown=e=>{
+ if(e.target.closest('button'))return
+ if(e.button===1){e.preventDefault();if(mode===2)inspect(3)}
+ if(e.button===0)strike()
+}
+window.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT')return
+ const k=e.key.toUpperCase()
+ if(k==='R')inspect(0)
+ if('WASD'.includes(k)&&k.length===1){keys.add(k);changeEscape()}
+})
+window.onkeyup=e=>{keys.delete(e.key.toUpperCase());changeEscape()}
+window.onblur=()=>{keys.clear();changeEscape()}
+$('mainAction').onclick=mainAction
+$('stab').onclick=()=>strike('stab')
+$('blunt').onclick=()=>strike('blunt')
+$('extra').onclick=()=>mode===3?end('You left the mount.'):strike()
+$('reset').onclick=()=>inspect(0)
+$('strength').onchange=()=>{$('strength').blur();inspect(0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>inspect(+b.dataset.mode))
+// Exercise the same controls used by the visual study before enabling the preview.
+function verify(ok){if(!ok)throw Error('HUD check failed')}
+$('strength').value='1'
+inspect(0);strike();verify(mode===0)
+verify(direction(1,-1)===1&&direction(-1,0)===6)
+keys.add('S');keys.add('D');changeEscape();verify(escapeDir===3)
+begin();aim=1;keys.add('W');changeEscape()
+for(let j=0;j<14;j++)advance(.05)
+verify(mode===1);aim=3;keys.add('A');changeEscape()
+for(let j=0;j<14;j++)advance(.05)
+verify(mode===2&&$('left').hidden&&$('right').hidden);mainAction();verify(mode===3)
+for(let i=0;i<4;i++)strike()
+verify(mode===4&&energy===0)
+inspect(1);strike();verify(mode===4)
+inspect(3);$('extra').click();verify(mode===4)
+for(const k of ['stab','blunt']){
+ inspect(1);verify(!$(k).hidden);$(k).click();verify(notice===strikes[k][2])
+}
+begin();for(let j=0;j<40&&active;j++)advance(.1)
+verify(mode===4&&score<0)
+function trackTrial(strength){
+ $('strength').value=strength
+ begin();aim=1
+ for(let j=0;j<10;j++)advance(.05)
+ return score
+}
+verify(trackTrial('1.25')>trackTrial('.8'))
+$('strength').value='1'
+inspect(0);verify($('stab').hidden&&$('blunt').hidden)
+testing=false
+const initial=Number(location.hash.slice(1))
+if([1,2,3].includes(initial))inspect(initial)
+document.body.dataset.check='passed';requestAnimationFrame(frame)
+</script></body></html>

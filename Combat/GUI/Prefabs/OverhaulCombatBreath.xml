@@ -1,0 +1,43 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="10" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="88" Sprite="BlankWhiteSquare_9" Color="#000000AA" DoNotAcceptEvents="true" IsVisible="@IsStaminaShown">
+          <Children>
+            <FillBarWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="176" SuggestedHeight="6" HorizontalAlignment="Center" VerticalAlignment="Center" FillWidget="Fill" MaxAmountAsFloat="100" InitialAmountAsFloat="@Stamina" DoNotAcceptEvents="true">
+              <Children>
+                <Widget Id="Fill" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="176" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#5F9BC8FF" DoNotAcceptEvents="true" />
+              </Children>
+            </FillBarWidget>
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="24" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-150" Text="STAMINA" Brush.FontSize="16" Brush.FontColor="#C9DFF0FF" DoNotAcceptEvents="true" />
+            <!-- Effort without breath took some of it: a short flash and a word -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="10" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#FF6A3CAA" DoNotAcceptEvents="true" IsVisible="@IsDigging" />
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="150" SuggestedHeight="24" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="170" Text="@Loss" Brush.FontSize="18" Brush.FontColor="#FFB08CFF" DoNotAcceptEvents="true" />
+          </Children>
+        </Widget>
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="10" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="70" Sprite="BlankWhiteSquare_9" Color="#000000AA" DoNotAcceptEvents="true" IsVisible="@IsShown">
+          <Children>
+            <FillBarWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="176" SuggestedHeight="6" HorizontalAlignment="Center" VerticalAlignment="Center" FillWidget="Fill" MaxAmountAsFloat="100" InitialAmountAsFloat="@Breath" DoNotAcceptEvents="true" IsHidden="@IsWinded">
+              <Children>
+                <Widget Id="Fill" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="176" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#D8C27AFF" DoNotAcceptEvents="true" />
+              </Children>
+            </FillBarWidget>
+            <FillBarWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="176" SuggestedHeight="6" HorizontalAlignment="Center" VerticalAlignment="Center" FillWidget="Fill" MaxAmountAsFloat="100" InitialAmountAsFloat="@Breath" DoNotAcceptEvents="true" IsVisible="@IsWinded">
+              <Children>
+                <Widget Id="Fill" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="176" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#B5402FFF" DoNotAcceptEvents="true" />
+              </Children>
+            </FillBarWidget>
+            <!-- What can't come back in this battle: a grey end behind a white line -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@LostWidth" SuggestedHeight="6" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="2" Sprite="BlankWhiteSquare_9" Color="#6E6E6EFF" DoNotAcceptEvents="true" IsVisible="@IsWorn">
+              <Children>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#FFFFFFFF" DoNotAcceptEvents="true" />
+              </Children>
+            </Widget>
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="24" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-150" Text="BREATH" Brush.FontSize="16" Brush.FontColor="#F0E4BCFF" DoNotAcceptEvents="true" />
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="24" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="160" Text="@State" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" DoNotAcceptEvents="true" />
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <!-- Raise Version with every change, here and in SubModule.xml. AssemblyVersion stays, so that modules already built still match. -->
+    <Version>0.3.13</Version>
+    <FileVersion>$(Version).0</FileVersion>
+    <AssemblyVersion>0.3.0.0</AssemblyVersion>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+</Project>

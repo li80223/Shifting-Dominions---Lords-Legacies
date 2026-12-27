@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Run by tools\patch-check.ps1, because Harmony needs the older .NET the game uses. Never part of the module. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GameFolder Condition="'$(GameFolder)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+    <GameBin>$(GameFolder)\bin\Win64_Shipping_Client</GameBin>
+    <HarmonyBin Condition="'$(HarmonyBin)' == ''">$(GameFolder)\..\..\workshop\content\261550\2859188632\bin\Win64_Shipping_Client</HarmonyBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="OverhaulSkills" HintPath="..\build\OverhaulSkills.dll" Private="false" />
+    <Reference Include="OverhaulSkills.Contracts" HintPath="..\build\OverhaulSkills.Contracts.dll" Private="false" />
+    <Reference Include="Overhaul.Contracts" HintPath="..\..\Contracts\build\Overhaul.Contracts.dll" Private="false" />
+    <Reference Include="OverhaulDamage" HintPath="..\..\Damage\build\OverhaulDamage.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyBin)\0Harmony.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(GameBin)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(GameBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine" HintPath="$(GameBin)\TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(GameBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.Localization" HintPath="$(GameBin)\TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(GameBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(GameBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+  </ItemGroup>
+</Project>

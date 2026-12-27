@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Overhaul Battle AI" />
+  <Id value="OverhaulBattleAI" />
+  <Version value="v0.6.8" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="NavalDLC" Optional="true" />
+    <DependedModule Id="OverhaulContracts" Optional="true" />
+  </DependedModules>
+  <!-- Combat holds a man still while he recovers from his blow; its word on his step must come after ours. -->
+  <ModulesToLoadAfterThis>
+    <Module Id="OverhaulCombat" />
+  </ModulesToLoadAfterThis>
+  <SubModules>
+    <SubModule>
+      <Name value="OverhaulBattleAI" />
+      <DLLName value="OverhaulBattleAI.dll" />
+      <SubModuleClassType value="OverhaulBattleAI.SubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+  <Xmls />
+</Module>

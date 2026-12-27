@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the parts that do not need the running game. -->
+    <Compile Include="..\src\Unit.cs" />
+    <Compile Include="..\src\UnitRules.cs" />
+    <Compile Include="..\src\UnitStore.cs" />
+    <Compile Include="..\src\UnitSave.cs" />
+    <Compile Include="..\src\BattleRoll.cs" />
+    <Compile Include="..\src\Depots.cs" />
+    <Compile Include="..\src\Regroup.cs" />
+    <Compile Include="..\src\Switches.cs" />
+    <Compile Include="..\src\Luck.cs" />
+    <Compile Include="..\src\Recruiting.cs" />
+    <Compile Include="..\src\FollowerLogic.cs" />
+    <Compile Include="..\src\Advancement.cs" />
+    <Compile Include="..\src\UnitSketch.cs" />
+  </ItemGroup>
+</Project>

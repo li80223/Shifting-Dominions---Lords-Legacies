@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Our rules beside Damage's own, only here: the module itself never sees Damage's code. -->
+    <Compile Include="..\src\Rules\*.cs" LinkBase="AutoResolve" />
+    <Compile Include="..\..\Damage\src\Rules\*.cs" LinkBase="Damage" />
+    <Compile Include="..\..\Damage\tests\Loadouts.cs" LinkBase="Damage" />
+  </ItemGroup>
+</Project>

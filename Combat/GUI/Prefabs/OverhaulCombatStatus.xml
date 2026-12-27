@@ -1,0 +1,43 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" IsVisible="@IsShown">
+      <Children>
+        <!-- How his last block went. The lock dot above ends 32 below the middle -->
+        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="66" Text="@BlockSaid" Brush.FontSize="22" Brush.FontColor="#8FE39AFF" DoNotAcceptEvents="true" IsVisible="@IsRight" />
+        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="66" Text="@BlockSaid" Brush.FontSize="22" Brush.FontColor="#FFB347FF" DoNotAcceptEvents="true" IsVisible="@IsWrong" />
+        <!-- He can do nothing; the bar runs out when he can again -->
+        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="94" Text="OPEN" Brush.FontSize="26" Brush.FontColor="#FF4B3AFF" DoNotAcceptEvents="true" IsVisible="@IsOpen" />
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@OpenWidth" SuggestedHeight="4" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="112" Sprite="BlankWhiteSquare_9" Color="#FF4B3AFF" DoNotAcceptEvents="true" IsVisible="@IsOpen" />
+        <!-- Breath, thick; the grey end can't come back in this battle -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="184" SuggestedHeight="12" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="128" Sprite="BlankWhiteSquare_9" Color="#000000AA" AlphaFactor="@BreathAlpha" DoNotAcceptEvents="true" IsVisible="@IsShown">
+          <Children>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@BreathWidth" SuggestedHeight="8" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="2" Sprite="BlankWhiteSquare_9" Color="#D8C27AFF" AlphaFactor="@BreathAlpha" DoNotAcceptEvents="true" IsVisible="@IsFresh" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@BreathWidth" SuggestedHeight="8" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="2" Sprite="BlankWhiteSquare_9" Color="#D0452FFF" AlphaFactor="@BreathAlpha" DoNotAcceptEvents="true" IsVisible="@IsWinded" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@LostWidth" SuggestedHeight="8" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="2" Sprite="BlankWhiteSquare_9" Color="#6E6E6EFF" AlphaFactor="@BreathAlpha" DoNotAcceptEvents="true" />
+          </Children>
+        </Widget>
+        <!-- Stamina for the battle, thin -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="184" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="142" Sprite="BlankWhiteSquare_9" Color="#000000AA" AlphaFactor="@StaminaAlpha" DoNotAcceptEvents="true" IsVisible="@IsStaminaShown">
+          <Children>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@StaminaWidth" SuggestedHeight="3" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="2" Sprite="BlankWhiteSquare_9" Color="#5F9BC8FF" AlphaFactor="@StaminaAlpha" DoNotAcceptEvents="true" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@StaminaWidth" SuggestedHeight="3" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="2" Sprite="BlankWhiteSquare_9" Color="#FF6A3CFF" AlphaFactor="@StaminaAlpha" DoNotAcceptEvents="true" IsVisible="@IsDigging" />
+          </Children>
+        </Widget>
+        <!-- What his guard can still take -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="184" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="152" Sprite="BlankWhiteSquare_9" Color="#000000AA" AlphaFactor="@GuardAlpha" DoNotAcceptEvents="true" IsVisible="@IsGuardShown">
+          <Children>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@GuardWidth" SuggestedHeight="3" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="2" Sprite="BlankWhiteSquare_9" Color="#D7DADDFF" AlphaFactor="@GuardAlpha" DoNotAcceptEvents="true" IsVisible="@IsGuardGood" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@GuardWidth" SuggestedHeight="3" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="2" Sprite="BlankWhiteSquare_9" Color="#FF4B3AFF" AlphaFactor="@GuardAlpha" DoNotAcceptEvents="true" IsVisible="@IsGuardGiving" />
+          </Children>
+        </Widget>
+        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="172" Text="@State" Brush.FontSize="18" Brush.FontColor="#FFD9B0FF" DoNotAcceptEvents="true" IsVisible="@IsShown" />
+        <!-- Held or on the ground: what he can do now -->
+        <Widget WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="32" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="202" Sprite="BlankWhiteSquare_9" Color="#000000AA" DoNotAcceptEvents="true" IsVisible="@HasLine">
+          <Children>
+            <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="12" MarginRight="12" Text="@Line" Brush.FontSize="22" Brush.FontColor="#FFFFFFFF" DoNotAcceptEvents="true" />
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

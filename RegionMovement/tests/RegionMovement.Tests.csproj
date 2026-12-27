@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <GameFolder Condition="'$(GameFolder)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the parts that do not need the running game. -->
+    <Compile Include="..\src\NavMeshFile.cs" />
+    <Compile Include="..\src\RegionFile.cs" />
+    <Compile Include="..\src\RegionMap.cs" />
+    <Compile Include="..\src\RegionReport.cs" />
+    <Compile Include="..\src\RegionRoute.cs" />
+    <Compile Include="..\src\RegionMover.cs" />
+    <Compile Include="..\src\Scouting.cs" />
+    <Compile Include="..\src\BlockDistances.cs" />
+    <!-- Rules for later features; nothing in the running mod uses them yet. -->
+    <Compile Include="..\src\Rules\*.cs" />
+    <!-- The same Newtonsoft.Json the game ships. -->
+    <Reference Include="Newtonsoft.Json" HintPath="$(GameFolder)\bin\Win64_Shipping_Client\Newtonsoft.Json.dll" />
+  </ItemGroup>
+</Project>

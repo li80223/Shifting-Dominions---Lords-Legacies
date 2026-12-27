@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Version>0.1.0</Version>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Both are already in the game when this loads: the main library, and the contracts module. -->
+    <Reference Include="OverhaulUnits" HintPath="..\build\OverhaulUnits.dll" Private="false" />
+    <Reference Include="Overhaul.Contracts" HintPath="..\..\Contracts\build\Overhaul.Contracts.dll" Private="false" />
+  </ItemGroup>
+</Project>

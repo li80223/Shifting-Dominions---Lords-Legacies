@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Overhaul Dodge Test" />
+  <Id value="OverhaulDodgeTest" />
+  <Version value="v0.3.9" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="CustomBattle" Optional="false" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="OverhaulDodgeTest" />
+      <DLLName value="OverhaulDodgeTest.dll" />
+      <SubModuleClassType value="OverhaulDodgeTest.SubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+  <Xmls />
+</Module>

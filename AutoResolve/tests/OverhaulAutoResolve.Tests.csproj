@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the rules: they use no game types. -->
+    <Compile Include="..\src\Rules\*.cs" />
+    <!-- The readers of the contracts, with the contracts' source, to test them without the game. -->
+    <Compile Include="..\bridge\*.cs" />
+    <Compile Include="..\..\Contracts\Contracts.cs" LinkBase="Contracts" />
+  </ItemGroup>
+</Project>

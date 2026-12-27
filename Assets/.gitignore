@@ -1,0 +1,4 @@
+# Review pictures and videos stay on this PC
+preview/
+# Blender's own backups
+*.blend[0-9]

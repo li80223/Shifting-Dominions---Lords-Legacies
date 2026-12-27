@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reads the game's own items and runs them through Damage's and Combat's rules. Changes nothing. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization>
+    <GameFolder Condition="'$(GameFolder)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+    <G>$(GameFolder)\bin\Win64_Shipping_Client</G>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Damage\src\Rules\*.cs" /><Compile Include="..\..\Combat\src\Rules\*.cs" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(G)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(G)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.Localization" HintPath="$(G)\TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(G)\TaleWorlds.ObjectSystem.dll" Private="false" />
+  </ItemGroup>
+</Project>

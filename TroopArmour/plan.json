@@ -1,0 +1,56 @@
+{
+  // The one number: share of a seasoned lord's army in the heaviest armour, the lord included. 0.02 is 1 man in 50.
+  "heaviestShare": 0.02,
+
+  // A: only the Elite Cataphract may wear the heaviest armour. B: some Cataphracts too, and fewer Elite Cataphracts.
+  "cataphract": "B",
+
+  // Each part can be left out alone.
+  "groups": { "armour": true, "unhorsing": true, "bows": true },
+
+  // What the share is worked out with. Estimates, never measured in a running campaign.
+  "assumptions": {
+    "menPerLord": 100,
+    "lordOutfitsHeaviest": 0.74,
+    "nobleRecruits": 0.259,
+    "seasonedDays": 90,
+    "rangeDays": [ 45, 180 ],
+    "upgradesWhenHired": [ 0.60, 0.25, 0.10, 0.05 ],
+    "basicTroop": "imperial_recruit",
+    "nobleTroop": "imperial_vigla_recruit"
+  },
+
+  // Heaviest means metal body armour of this many points or more.
+  "heaviestBody": 45,
+
+  // These keep today's outfit in some outfits of ten. "part" is their part of each step (Elite Cataphract 1 = one outfit of ten a step).
+  "heaviest": [
+    { "troop": "imperial_elite_cataphract", "part": 1.0 },
+    { "troop": "imperial_cataphract", "variant": "B", "part": 0.667 }
+  ],
+
+  // "set": the slot gets this piece in every outfit. "swap": only where the old item is. "outfits": only in the first so many.
+  "changes": [
+    { "troop": "imperial_veteran_infantryman", "group": "armour", "set": { "Body": "legionary_mail" }, "why": "28 kg of scale on a tier 4 man" },
+    { "troop": "imperial_legionary", "group": "armour", "set": { "Body": "empire_plate_vest_armor" }, "why": "scale for the best foot soldier, not cataphract lamellar" },
+    { "troop": "imperial_cataphract", "variant": "A", "group": "armour", "set": { "Body": "imperial_lamellar_over_leather", "Cape": "imperial_lamellar_shoulders" }, "why": "keeps the lamellar look, lighter" },
+    { "troop": "imperial_cataphract", "variant": "B", "group": "armour", "set": { "Body": "empire_plate_vest_armor", "Cape": "imperial_lamellar_shoulders" }, "why": "best scale under the limit; above the Menavliaton on foot" },
+    { "troop": "imperial_elite_cataphract", "group": "armour", "set": { "Body": "empire_plate_vest_armor" }, "why": "ordinary outfit; some keep the heaviest" },
+    { "troop": "imperial_equite", "group": "armour", "swap": { "studded_imperial_neckguard": "imperial_studded_strip_shoulders" }, "why": "solid plate pauldrons out" },
+    { "troop": "bucellarii", "group": "armour", "swap": { "studded_imperial_neckguard": "imperial_studded_strip_shoulders" }, "why": "solid plate pauldrons out" },
+    { "troop": "embers_of_flame_tier_3", "group": "armour", "swap": { "studded_imperial_neckguard": "imperial_studded_strip_shoulders" }, "why": "solid plate pauldrons out" },
+    { "troop": "caravan_master_empire", "group": "armour", "swap": { "studded_imperial_neckguard": "imperial_studded_strip_shoulders" }, "why": "solid plate pauldrons out" },
+    { "troop": "naval_caravan_master_empire", "group": "armour", "swap": { "studded_imperial_neckguard": "imperial_studded_strip_shoulders" }, "why": "solid plate pauldrons out" },
+    { "troop": "hidden_hand_tier_3", "group": "armour", "swap": { "full_helm_over_cloth_headwrap": "ironlame_feathered_spangenhelm_over_mail" }, "why": "western full helm out" },
+
+    { "troop": "imperial_menavliaton", "group": "unhorsing", "outfits": 1, "swap": { "empire_polearm_1_t4": "battania_polearm_1_t5" }, "why": "hook" },
+    { "troop": "imperial_elite_menavliaton", "group": "unhorsing", "swap": { "empire_polearm_1_t4": "battania_polearm_1_t5" }, "why": "hook" },
+    { "troop": "sturgian_shock_troop", "group": "unhorsing", "outfits": 1, "swap": { "northern_spear_3_t4": "eastern_spear_4_t4" }, "why": "spear that throws riders" },
+    { "troop": "khuzait_darkhan", "group": "unhorsing", "outfits": 1, "swap": { "eastern_throwing_spear_2_t4": "eastern_spear_4_t4" }, "why": "spear that throws riders" },
+
+    { "troop": "battanian_militia_archer", "group": "bows", "swap": { "woodland_yew_bow": "highland_ranger_bow" }, "why": "his own bow is too heavy for him" },
+    { "troop": "aserai_militia_archer", "group": "bows", "swap": { "tribal_bow": "composite_bow" }, "why": "his own bow is too heavy for him" },
+    { "troop": "aserai_marine_t4", "group": "bows", "swap": { "longbow_recurve_desert_bow": "tribal_bow" }, "why": "his own bow is too heavy for him" },
+    { "troop": "brotherhood_of_woods_tier_3", "group": "bows", "swap": { "lowland_yew_bow": "lowland_longbow" }, "why": "his own bow is too heavy for him" }
+  ]
+}

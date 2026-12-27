@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Overhaul Damage" />
+  <Id value="OverhaulDamage" />
+  <Version value="v0.21.1" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="NavalDLC" Optional="true" />
+    <DependedModule Id="OverhaulContracts" Optional="true" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="OverhaulDamage" />
+      <DLLName value="OverhaulDamage.dll" />
+      <SubModuleClassType value="OverhaulDamage.SubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+  <Xmls />
+</Module>

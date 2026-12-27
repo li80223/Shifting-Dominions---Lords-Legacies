@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+build/
+
+# Decompiled game code and exported game data: local reference only, never shared
+_reference/
+
+# Claude session settings
+.claude/
+
+# Stay on the owner's PC: map data taken from the game, and the owner's own words
+/RegionPainter/map.json
+/REQUEST.md

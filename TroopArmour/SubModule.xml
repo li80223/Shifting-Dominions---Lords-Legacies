@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Overhaul Troop Armour" />
+  <Id value="OverhaulTroopArmour" />
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="CustomBattle" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="NavalDLC" Optional="false" />
+  </DependedModules>
+  <SubModules />
+  <Xmls>
+    <!-- The generator adds one entry per data file here. -->
+  </Xmls>
+</Module>

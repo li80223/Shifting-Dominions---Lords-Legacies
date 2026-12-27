@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<action_sets>
+  <action_set id="as_human_warrior">
+    <action type="act_ovh_hold_a" animation="ovh_hold_a" />
+    <action type="act_ovh_hold_b" animation="ovh_hold_b" />
+  </action_set>
+</action_sets>

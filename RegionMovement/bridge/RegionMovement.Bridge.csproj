@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Version>0.1.0</Version>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Set it to try a contracts build that lies somewhere else. -->
+    <ContractsDll Condition="'$(ContractsDll)' == ''">..\..\Contracts\build\Overhaul.Contracts.dll</ContractsDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Build the module (..\src) and Contracts first. Both are already in the game when this loads. -->
+    <Reference Include="RegionMovement" HintPath="..\build\RegionMovement.dll" Private="false" />
+    <Reference Include="Overhaul.Contracts" HintPath="$(ContractsDll)" Private="false" />
+  </ItemGroup>
+</Project>

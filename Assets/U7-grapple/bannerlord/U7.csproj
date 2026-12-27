@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <GameBin>$(GameFolder)\bin\Win64_Shipping_Client</GameBin>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Library" HintPath="$(GameBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(GameBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine" HintPath="$(GameBin)\TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="TaleWorlds.ScreenSystem" HintPath="$(GameBin)\TaleWorlds.ScreenSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.GauntletUI" HintPath="$(GameBin)\TaleWorlds.GauntletUI.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine.GauntletUI" HintPath="$(GameBin)\TaleWorlds.Engine.GauntletUI.dll" Private="false" />
+    <Reference Include="TaleWorlds.GauntletUI.Data" HintPath="$(GameBin)\TaleWorlds.GauntletUI.Data.dll" Private="false" />
+    <Reference Include="TaleWorlds.TwoDimension" HintPath="$(GameBin)\TaleWorlds.TwoDimension.dll" Private="false" />
+    <Reference Include="TaleWorlds.InputSystem" HintPath="$(GameBin)\TaleWorlds.InputSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.GauntletUI.PrefabSystem" HintPath="$(GameBin)\TaleWorlds.GauntletUI.PrefabSystem.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Overhaul Units" />
+  <Id value="OverhaulUnits" />
+  <Version value="v0.3.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Bannerlord.Harmony" DependentVersion="v2.4.3" Optional="false" />
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" Optional="false" />
+    <!-- Used when present. -->
+    <DependedModule Id="NavalDLC" Optional="true" />
+    <DependedModule Id="OverhaulContracts" Optional="true" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="OverhaulUnits" />
+      <DLLName value="OverhaulUnits.dll" />
+      <SubModuleClassType value="OverhaulUnits.SubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+  <Xmls />
+</Module>

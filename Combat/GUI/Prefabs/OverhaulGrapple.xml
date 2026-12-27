@@ -1,0 +1,80 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <Widget Id="Grapple" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="780" SuggestedHeight="146" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="132" Sprite="BlankWhiteSquare_9" Color="#0E161CEE" DoNotAcceptEvents="true" IsVisible="@Visible">
+          <Children>
+            <Widget Id="Meter" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="472" SuggestedHeight="18" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="1" Sprite="BlankWhiteSquare_9" Color="#948262FF" DoNotAcceptEvents="true">
+              <Children>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="468" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#080F15FF" DoNotAcceptEvents="true" />
+                <Widget Id="Leading" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@FillWidth" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@FillCenter" Sprite="BlankWhiteSquare_9" Color="#4CB9A5FF" IsVisible="@Leading" DoNotAcceptEvents="true" />
+                <Widget Id="Trailing" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@FillWidth" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@FillCenter" Sprite="BlankWhiteSquare_9" Color="#E28361FF" IsVisible="@Trailing" DoNotAcceptEvents="true" />
+                <Widget Id="Mounted" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@FillWidth" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@FillCenter" Sprite="BlankWhiteSquare_9" Color="#97BC62FF" IsVisible="@Mounted" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="2" SuggestedHeight="20" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-117" Sprite="BlankWhiteSquare_9" Color="#EAD5A7FF" IsVisible="@Dials" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="2" SuggestedHeight="20" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#EAD5A7FF" IsVisible="@Dials" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="2" SuggestedHeight="20" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="117" Sprite="BlankWhiteSquare_9" Color="#EAD5A7FF" IsVisible="@Dials" DoNotAcceptEvents="true" />
+                <Widget Id="Needle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="4" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@NeedleX" Sprite="BlankWhiteSquare_9" Color="#FFF9E8FF" DoNotAcceptEvents="true" />
+              </Children>
+            </Widget>
+            <TextWidget Id="Title" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="478" SuggestedHeight="34" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="-38" Text="@Title" Brush.FontSize="24" Brush.FontColor="#FFE1A4FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" DoNotAcceptEvents="true" />
+            <TextWidget Id="Hint" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="494" SuggestedHeight="29" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="39" Text="@Hint" Brush.FontSize="19" Brush.FontColor="#FFF8E8FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" DoNotAcceptEvents="true" />
+            <Widget Id="Directions" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="780" SuggestedHeight="146" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@Dials" DoNotAcceptEvents="true">
+              <Children>
+                <TextWidget Id="LeftLabel" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="146" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-315" PositionYOffset="-54" Text="@LeftLabel" Brush.FontSize="16" Brush.FontColor="#FFDB90FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" DoNotAcceptEvents="true" />
+                <TextWidget Id="RightLabel" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="146" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="315" PositionYOffset="-54" Text="@RightLabel" Brush.FontSize="16" Brush.FontColor="#8CE8D6FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" DoNotAcceptEvents="true" />
+                <Widget Id="Offense" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="132" SuggestedHeight="126" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-315" PositionYOffset="10" DoNotAcceptEvents="true">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="-46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="33" PositionYOffset="-33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="33" PositionYOffset="33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-33" PositionYOffset="33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-33" PositionYOffset="-33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#D3C7ABFF" DoNotAcceptEvents="true" />
+                    <Widget Id="Arrow" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="112" SuggestedHeight="112" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@Target" DoNotAcceptEvents="true">
+                      <Children>
+                        <Widget Id="Tip" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@TipX" PositionYOffset="@TipY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="HeadL" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@HeadLX" PositionYOffset="@HeadLY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="HeadR" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@HeadRX" PositionYOffset="@HeadRY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="Shaft" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@ShaftX" PositionYOffset="@ShaftY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="Tail" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@TailX" PositionYOffset="@TailY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="WingL" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@WingLX" PositionYOffset="@WingLY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="WingR" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@WingRX" PositionYOffset="@WingRY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                        <Widget Id="End" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8.5" SuggestedHeight="8.5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@EndX" PositionYOffset="@EndY" Sprite="BlankWhiteSquare_9" Color="#FFC961FF" DoNotAcceptEvents="true" />
+                      </Children>
+                    </Widget>
+                    <Widget Id="Mouse" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="12" SuggestedHeight="12" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@AimX" PositionYOffset="@AimY" Sprite="BlankWhiteSquare_9" Color="#FFF9EAFF" IsVisible="@Tracking" DoNotAcceptEvents="true">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="6" SuggestedHeight="6" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#182329FF" DoNotAcceptEvents="true" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+                <Widget Id="Defense" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="132" SuggestedHeight="126" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="315" PositionYOffset="10" DoNotAcceptEvents="true">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="-46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="33" PositionYOffset="-33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="33" PositionYOffset="33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-33" PositionYOffset="33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-46" Sprite="BlankWhiteSquare_9" Color="#C8AD77FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="-33" PositionYOffset="-33" Sprite="BlankWhiteSquare_9" Color="#887C63FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#D3C7ABFF" DoNotAcceptEvents="true" />
+                    <Widget Id="Escape" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="15" SuggestedHeight="15" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@DefenseX" PositionYOffset="@DefenseY" Sprite="BlankWhiteSquare_9" Color="#63E7CDFF" IsVisible="@Defending" DoNotAcceptEvents="true">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="7" SuggestedHeight="7" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#13262AFF" DoNotAcceptEvents="true" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+              </Children>
+            </Widget>
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>
