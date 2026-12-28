@@ -304,7 +304,7 @@ Claim an item by writing your name for yourself (no real names) and the date her
 | **A9** Grab with a lunge, miss, seized | Codex Assets, 2026-12-25. [Rough entry and miss](Assets/A9-grab/sheet.md) ready for review. Timing provisional |
 | **A21** Step with a swing, legs only | Second agent, 2026-12-27. [Rough 1.0 m and 0.4 m steps](Assets/A21-stepin/sheet.md) ready for owner review before export |
 | **A22** Combat walk | Second agent, 2026-12-27. [Eight-direction loops](Assets/A22-guardwalk/sheet.md) ready for owner review before export |
-| A15, A16 Strikes in a hold | Codex Assets, 2026-12-25. [Six paired attacks and reactions](Assets/A15-A16-strikes/sheet.md) ready for owner review |
+| A15, A16 Strikes in a hold | Codex Assets / second agent, 2026-12-28. [A15/A16 Tier 1 & Tier 2 strikes](Assets/A15-A16-strikes/sheet.md) reworked with Ringen momentum; [A16 short-blade & armour-gap stabs](Assets/A16-gap-stabs/sheet.md) (chest, belly, throat, armpit, waist, alternating) ready for owner review |
 | A12 Throw, failed throw | Second agent, 2026-12-27. [Paired 0.40 s throw and 0.60 s fail recovery](Assets/A12-throw/sheet.md) ready for owner review before export |
 | A11, A14 Push off, push and pull | Second agent, 2026-12-27. [A11 0.80 s push off](Assets/A11-pushoff/sheet.md) (each clip works alone) ready for owner review before export; A14 loop still open |
 | **A1** Quick step | **DO NOT START.** Waits for the owner's choice. A study to the right exists in `tools/animation/` |
