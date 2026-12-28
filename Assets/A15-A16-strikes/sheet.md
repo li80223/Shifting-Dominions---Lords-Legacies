@@ -1,52 +1,45 @@
-# A15 / A16 · Attacks in the hold
+# A15 / A16 · Attacks in the hold (high-momentum rework: Tier 1 & Tier 2)
 
-**First paired blockouts, awaiting owner review.** [Real time](preview/full-speed.mp4) · [Half speed](preview/review.mp4) · [Front](preview/front.mp4) · [Side](preview/side.mp4). Front and side also run at half speed. Local previews are ignored by Git.
+**Reworked paired blockouts, awaiting owner review.** [Real time](preview/full-speed.mp4) · [Half speed](preview/review.mp4) · [Side](preview/side.mp4) · [Front](preview/front.mp4). Local previews are ignored by Git.
 
 [Editable Blender source](A15-A16-strikes.blend) · [Motion generator](strikes.py) · [Shared rig helpers](../A9-grab/pair.py) · [Approved A10](../A10-hold/sheet.md)
 
-The six takes share the same timeline at 30 fps. Use the inclusive ranges below. Frames between takes are review pauses. Each pair includes the attacker A and the reacting fighter B, with the same origin, timing and frame range. Separate baked exports wait for preview approval under ASSETS.md §3. The names below are proposed export stems, with suffixes _a and _b.
+Reworked after owner feedback (2026-12-28) to replace the floaty hand-only motion with ground-up medieval grappling (*Ringen* / Fiore / Talhoffer) body mechanics:
+- **Kinematic chain:** hips load & fire **first**, chest whips **second**, shoulder/weapon cracks **last**.
+- **Acceleration curve:** slow coil into a **cubic whip** (`whip_in`) peaking right at contact (`~10–30 m/s`), brief follow-through (`snap_out`) past the visor, then recovery to the A10 hold.
+- **Explosive recoil:** B's head snaps hard in 2 frames, shoulders twist, hips buckle, then recovers back to the hold.
 
-## ovh_hold_stab
+Separate baked FBX/pose exports wait for owner approval under `ASSETS.md` §3.
 
-- Frames 1–17, 0.533 s. Contact at frame 11 (0.333 s). A draws the sword low and back around the right side, directs the point toward the visor, withdraws it and recovers the wrist bind. B recoils and turns away.
-- One-handed sword. The 0.54 s brief and 0.32 s contact are rounded to whole frames. Check the pulled-back elbow and the direction of the point.
+## Tier 1 — slightly interrupted regular swings/stabs inside the hold
 
-## ovh_hold_strike_right
+| Proposed stem (`_a` / `_b`) | Frames (@ 30 fps) | Contact | Duration | Peak tip speed |
+|---|---|---|---|---|
+| `ovh_hold_stab` | 1–17 | f11 (`0.333 s`) | `0.533 s` | `13.6 m/s` |
+| `ovh_hold_strike_right` | 29–47 | f40 (`0.367 s`) | `0.600 s` | `21.7 m/s` |
+| `ovh_hold_strike_left` | 59–77 | f70 (`0.367 s`) | `0.600 s` | clean backhand |
+| `ovh_hold_strike_above` | 89–109 | f101 (`0.400 s`) | `0.667 s` | `25.6 m/s` |
+| `ovh_hold_blunt` | 121–139 | f132 (`0.367 s`) | `0.600 s` | `13.6 m/s` |
+| `ovh_hold_punch` | 151–165 | f159 (`0.267 s`) | `0.467 s` | `9.6 m/s` |
 
-- Frames 29–47, 0.60 s. Contact at frame 40 (0.367 s). A frees the right hand and cuts inward from his sword side. B's head turns with the cut.
-- One-handed sword. Check that the cut reads as a short edge strike, with room beside A's right shoulder.
+## Tier 2 — dominant, full-strength unblocked regular swings/stabs
 
-## ovh_hold_strike_left
-
-- Frames 59–77, 0.60 s. Contact at frame 70 (0.367 s). A brings the hand across to the high inside line for a backhand cut. B turns in the opposite direction.
-- One-handed sword. Check the crossguard near A's face and the return over the bound hands.
-
-## ovh_hold_strike_above
-
-- Frames 89–109, 0.667 s. Contact at frame 101 (0.40 s). A lifts the sword above the right shoulder and cuts down toward the helmet. B dips on contact.
-- One-handed sword. Check the raised elbow, clearance and recovery into the held pose.
-
-## ovh_hold_blunt
-
-- Frames 121–139, 0.60 s. Contact at frame 132 (0.367 s). A makes a close one-handed head strike. B yields through the neck and trunk.
-- The short blunt proxy replaces A's sword for this take only. Its head centre is 0.455 m from the grip. This is a visual reach test, not a new equipment item.
-
-## ovh_hold_punch
-
-- Frames 151–165, 0.467 s. Contact at frame 159 (0.267 s). A leans into a short right punch. B rocks back. Both recover to the hold.
-- A has no weapon in this take. B retains the sword. The 0.45 s and 0.27 s targets are rounded to frames. This tests the unarmed movement in the asset brief. It does not enable new gameplay.
+| Proposed stem (`_a` / `_b`) | Frames (@ 30 fps) | Contact | Duration | Peak tip speed |
+|---|---|---|---|---|
+| `ovh_hold_t2_stab` | 177–197 | f189 (`0.400 s`) | `0.667 s` | `14.6 m/s` |
+| `ovh_hold_t2_strike_right` | 209–231 | f222 (`0.433 s`) | `0.733 s` | `30.0 m/s` |
+| `ovh_hold_t2_strike_above` | 243–267 | f257 (`0.467 s`) | `0.800 s` | `24.0 m/s` |
+| `ovh_hold_t2_blunt` | 279–301 | f292 (`0.433 s`) | `0.733 s` | `17.4 m/s` |
 
 ## Conditions for each pair
 
-- **Timing and loop.** Single, interruptible actions. Each begins and ends at the A10 seam. B releases A's weapon wrist as the strike starts. A keeps B's sword wrist captured throughout. Contact targets 60% of the nominal length, rounded to a frame. B reacts after contact. Both recover their wrist grips by the last frame. Game logic determines when control resumes.
-- **Travel and distance.** Zero travel for A and B. Their slots stay 1.20 m apart at entry, contact and exit. Ground origin midway between A (+Y, facing −Y) and B (−Y, facing +Y). Z up. Both feet planted throughout each take. Left foot forward. No shields. Either actor can take A's role by exchanging slots. Mirroring one actor alone breaks contact.
-- **Checked offline.** Compared the opening and closing bone transforms to A10 for both fighters. Both feet remained planted. Maximum limb target error below 0.06 mm. The nearest approach to B's helmet centre occurs on each marked contact frame. Sampled clearance against chest, arm and attacker head proxies. Checked the left hand against the held wrist, and video frame counts and rates.
-- **Not checked.** Actual armour, body scaling, collision volumes, damage, live equipment attachment, chaining outside the A10 seam and runtime blending. The contact checks are geometric approximations. Animation markers do not guarantee a hit. No parry, takedown or mount is included.
-- **Tools and licence.** Blender 4.5.17 LTS. Original choreography and blunt proxy. Existing project-owned practice rig and props from A10, private project terms. No third-party assets.
+- **Start / end seam:** All 10 takes begin and end on the exact approved A10 hold (`seam error < 8e-7`). A keeps B's right weapon wrist pinned throughout (`wrist error = 0.000000 m`).
+- **Travel and spacing:** Zero travel for both men, fixed `1.20 m` slot spacing, feet planted, left foot forward, no shields.
+- **Checked offline:** IK reach gap `< 0.00004 m` on all Tier 1 & Tier 2 takes (except inspect left), zero wrist drift, A10 opening/closing seams, and tip velocity peaking at/immediately around contact.
+- **Not checked in-game:** Bannerlord skeleton import, weapon/armour collision, and blending with Combat's Tier 1/Tier 2 contest timing.
+- **Tools and licence:** Blender 4.5.17 LTS. Original choreography and practice rig. Private project terms.
 
 ## Rebuild
-
-Run from the repository root with the existing portable Blender. Preserve manual edits elsewhere before rebuilding.
 
 ```powershell
 New-Item -ItemType Directory -Force Assets/A15-A16-strikes/preview | Out-Null
