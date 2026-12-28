@@ -28,6 +28,17 @@ namespace OverhaulDamage.Rules
         private FallReason _why;
         private int _falls;
         private float _sinceStood = float.PositiveInfinity, _steadyFor, _earlyFor;
+
+        /// <summary>Starts another independent troop trial with the same state as a new body.</summary>
+        internal void ResetForTroopTrial()
+        {
+            Phase = Phase.Standing;
+            BloodLost = Shaken = _helplessFor = _cutBleed = _pierceBleed = _steadyFor = _earlyFor = 0f;
+            Internal = _weakArm = _weakLeg = _onlyPushed = IsPlayer = Pinned = Choices = false;
+            _why = FallReason.None;
+            _falls = 0;
+            _sinceStood = float.PositiveInfinity;
+        }
         /// <summary>None while he isn't down.</summary>
         public FallReason Why => !IsHelpless ? FallReason.None : Pinned || Phase == Phase.Disabled ? FallReason.Helpless : _why;
         /// <summary>Seconds until he starts to get up by himself.</summary>

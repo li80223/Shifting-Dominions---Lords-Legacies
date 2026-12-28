@@ -49,17 +49,27 @@ namespace OverhaulDamage.Rules
             figures = default;
             List<List<Strike>> arms = strikers.Select(k => shot ? k.Shots : k.Hand).Where(s => s.Count > 0).ToList();
             if (arms.Count == 0 || struck.Count == 0) return false;
+            // At most one new defender index is reached for each full round of attacker kits.
+            // Clone each reached kit on demand, so unused kits in a large list cost nothing.
+            int kitsUsed = Math.Min(struck.Count, Tuning.TroopTrials <= 0 ? 0 : 1 + (Tuning.TroopTrials - 1) / arms.Count);
+            var armourByKit = new List<ArmourPiece>[kitsUsed][];
             var random = new Random(5);
             Func<float> roll = () => (float)random.NextDouble();
+            var hitResult = new HitResult(true);
+            var body = new BodyState();
             int hits = 0, fallen = 0, spared = 0;
             double squares = 0;
             for (int i = 0; i < Tuning.TroopTrials; i++)
             {
                 // Every pairing of kits comes up equally often.
                 List<Strike> with = arms[i % arms.Count];
-                TroopKit worn = struck[i / arms.Count % struck.Count];
-                List<ArmourPiece>[] armour = worn.Armour.Select(part => part.Select(piece => piece.AsNew()).ToList()).ToArray();
-                var body = new BodyState();
+                int kit = i / arms.Count % struck.Count;
+                TroopKit worn = struck[kit];
+                List<ArmourPiece>[] armour = armourByKit[kit];
+                if (armour == null) armour = armourByKit[kit] = worn.Armour.Select(part => part.Select(piece => piece.AsNew()).ToList()).ToArray();
+                foreach (List<ArmourPiece> part in armour)
+                    foreach (ArmourPiece piece in part) piece.Wear = 0f;
+                body.ResetForTroopTrial();
                 float health = 100f;
                 int n = 0;
                 bool fainted = false, blunt = false;
@@ -71,7 +81,7 @@ namespace OverhaulDamage.Rules
                     strike.Toughness = worn.Toughness;
                     strike.EnergyJ *= 0.5f + 0.5f * roll();
                     strike.Shaken = body.Shaken;
-                    HitResult hit = HitRules.Resolve(strike, armour[(int)strike.Part], 1f, roll);
+                    HitResult hit = HitRules.Resolve(strike, armour[(int)strike.Part], 1f, roll, hitResult);
                     HitRules.Commit(hit);
                     body.Hit(hit, hit.Damage, hit.KnockDownPower >= 1f, hit.KnockDownSeconds);
                     health -= hit.Damage;

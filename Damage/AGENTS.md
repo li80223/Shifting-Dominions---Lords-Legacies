@@ -56,12 +56,14 @@ dotnet run --project Damage\check
 
 | Step | Needs the game | A pass looks like |
 |---|---|---|
-| Tests | No | Last line `283 passed, 0 failed`, exit code 0 |
+| Tests | No | Last line `287 passed, 0 failed`, exit code 0 |
 | Contracts | No | `0 Error(s)` |
 | Build | Yes | Lists `OverhaulDamage.dll` and `OverhaulDamage.Contracts.dll`, both in `Damage\build` |
 | Check | Yes | 232 lines starting with `ok`, none with `FAIL`, exit code 0 |
 
 - The tests compile `src/Rules` themselves. The check uses the libraries in `Damage\build`, so **run the build again after every change** or you check old code.
+- To measure troop trial time and allocations without the game or SDK, run `pwsh -NoProfile -File Damage\tests\bench-troops.ps1` from the project root. It compiles the current rule files with `Add-Type` and reports three batches for bare melee, mail melee and scale shots.
+- `TroopRules` reuses a body and private armour copies within each call. When adding state to `BodyState`, update `ResetForTroopTrial` so the next simulated defender starts fresh.
 - Without War Sails the check skips three of the 232 lines; that is not a failure.
 - For a table of average damage by weapon, armour and body part, handy before and after tuning:
 

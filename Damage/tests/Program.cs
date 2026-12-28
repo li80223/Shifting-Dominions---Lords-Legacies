@@ -598,6 +598,50 @@ class Program
             return (double)n / Men;
         }
         TroopFigures sword = F(legionary, legionary), mace = F(sergeant, legionary), weak = F(recruit, legionary), even = F(recruit, recruit), bow = F(soldier, legionary, true), bolt = F(crossbow, legionary, true);
+        // A reused trial body must start exactly like a new one, even after bleeding, weakness and a fall.
+        var reset = new BodyState { IsPlayer = true, Pinned = true, Choices = true };
+        HitResult oldHit = new HitResult { Part = BodyPart.Arms, Kind = DamageKind.Cut, Wound = 20f, Blow = 80f };
+        reset.Hit(oldHit, oldHit.Damage, true, 4f);
+        reset.Pass(1f);
+        reset.ResetForTroopTrial();
+        var fresh = new BodyState();
+        Check(reset.Phase == fresh.Phase && reset.BloodLost == fresh.BloodLost && reset.Shaken == fresh.Shaken && reset.Internal == fresh.Internal
+            && reset.Injuries == fresh.Injuries && reset.Fitness == fresh.Fitness && reset.Why == fresh.Why && reset.LiesFor == fresh.LiesFor
+            && reset.IsPlayer == fresh.IsPlayer && reset.Pinned == fresh.Pinned && reset.Choices == fresh.Choices,
+            "a reused troop body begins like a fresh one after injuries and a fall");
+        float originalWear = legionary.Armour[(int)BodyPart.Chest][0].Wear;
+        legionary.Armour[(int)BodyPart.Chest][0].Wear = 0.8f;
+        TroopFigures fromWornTemplate = F(legionary, legionary);
+        legionary.Armour[(int)BodyPart.Chest][0].Wear = originalWear;
+        Check(fromWornTemplate.Equals(sword) && legionary.Armour[(int)BodyPart.Chest][0].Wear == originalWear,
+            "troop trials use fresh private armour and leave the kit untouched");
+        TroopKit Synthetic(float force, ArmourMaterial material, float points, float wear)
+        {
+            var kit = new TroopKit();
+            kit.Hand.Add(new Strike { Kind = DamageKind.Cut, EnergyJ = force, MassKg = 1.2f, Sharpness = 1f, Skill = 0.5f, Toughness = 1f });
+            kit.Shots.Add(new Strike { Kind = DamageKind.Pierce, EnergyJ = force * 0.7f, MassKg = 0.05f, Sharpness = 1f, Skill = 0.5f, Toughness = 1f });
+            if (points > 0f) for (int part = 0; part < 7; part++) kit.Armour[part].Add(new ArmourPiece(material, points, 0.8f) { Wear = wear });
+            return kit;
+        }
+        var attackers = new[] { Synthetic(120f, ArmourMaterial.Mail, 30f, 0f), Synthetic(90f, ArmourMaterial.None, 0f, 0f) };
+        var defenders = new[] { Synthetic(60f, ArmourMaterial.Mail, 30f, 0.7f), Synthetic(60f, ArmourMaterial.Scale, 40f, 0.2f), Synthetic(60f, ArmourMaterial.Leather, 15f, 0.6f) };
+        TroopRules.TryMeasure(attackers, defenders, false, out TroopFigures multiHand);
+        TroopRules.TryMeasure(attackers, defenders, true, out TroopFigures multiShot);
+        // Recorded from the original per-trial cloning code; each defender starts with pre-worn template pieces.
+        Check(Math.Abs(multiHand.ToFell - 9.782666f) < 0.00001f && Math.Abs(multiHand.Spread - 0.4790778f) < 0.00001f && multiHand.Spared == 0f
+            && Math.Abs(multiShot.ToFell - 11.316f) < 0.00001f && Math.Abs(multiShot.Spread - 0.6502377f) < 0.00001f && multiShot.Spared == 0f
+            && defenders[0].Armour[0][0].Wear == 0.7f,
+            "multiple pre-worn defender kits give the same figures as before, without changing the templates");
+        int trialsBefore = Tuning.TroopTrials;
+        try
+        {
+            Tuning.TroopTrials = 4;
+            var manyDefenders = new TroopKit[10000];
+            manyDefenders[0] = defenders[0]; manyDefenders[1] = defenders[1];
+            Check(TroopRules.TryMeasure(attackers, manyDefenders, false, out _),
+                "troop trials do not clone defender kits they cannot reach");
+        }
+        finally { Tuning.TroopTrials = trialsBefore; }
         Say("recruit on recruit", even); Say("recruit on legionary", weak); Say("legionary on legionary", sword); Say("sergeant's mace on legionary", mace); Say("hunting bow on legionary", bow); Say("heavy crossbow on legionary", bolt);
         // An arrow does to fresh armour what it did up to 0.19. What changed: it no longer opens the armour for the next one so much.
         Strike[] flying = { Troops.HuntingBow.At(BodyPart.Chest), Troops.Longbow.At(BodyPart.Chest), Troops.HeavyCrossbow.At(BodyPart.Chest) };
