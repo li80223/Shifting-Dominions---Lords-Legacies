@@ -255,6 +255,9 @@ namespace OverhaulUnits
 
         private void Gains(Book b, ITroops troops, double day)
         {
+            // New units across this party's troop types share one name list. It lives only
+            // for this reconciliation, so later renames, moves and owner changes are seen.
+            HashSet<string> names = null;
             foreach (string troop in b.Gap.Keys.ToList())
             {
                 int n = b.Gap[troop];
@@ -267,7 +270,7 @@ namespace OverhaulUnits
                     u.Away -= back;
                     n -= back;
                 }
-                Join(b.PartyId, troop, n, UnitRules.StartTraining(troops.Find(troop)?.Tier ?? 1), troops, day);
+                Join(b.PartyId, troop, n, UnitRules.StartTraining(troops.Find(troop)?.Tier ?? 1), troops, day, 0, ref names);
                 b.Gap[troop] = 0;
             }
         }
@@ -314,6 +317,12 @@ namespace OverhaulUnits
         /// <param name="from">The unit the men come from; 0 for newcomers.</param>
         private Unit Join(string partyId, string troopId, int n, float training, ITroops troops, double day, int from = 0)
         {
+            HashSet<string> names = null;
+            return Join(partyId, troopId, n, training, troops, day, from, ref names);
+        }
+
+        private Unit Join(string partyId, string troopId, int n, float training, ITroops troops, double day, int from, ref HashSet<string> names)
+        {
             Unit first = null;
             if (n <= 0) return null;
             foreach (Unit u in Of(partyId, troopId).Where(u => u.Missing > 0).OrderByDescending(u => u.Men).ThenByDescending(u => u.SinceDay))
@@ -328,9 +337,10 @@ namespace OverhaulUnits
                 if (n == 0) return first;
             }
             TroopInfo info = troops.Find(troopId) ?? new TroopInfo();
+            names = names ?? Names(partyId);
             while (n > 0)
             {
-                Unit u = Create(partyId, troopId, info, day);
+                Unit u = Create(partyId, troopId, info, day, names);
                 u.Men = Math.Min(n, u.FullStrength);
                 u.Training = UnitRules.Clamp01(training);
                 Moved(from, u.Number, u.Men);
@@ -340,14 +350,15 @@ namespace OverhaulUnits
             return first;
         }
 
-        private Unit Create(string partyId, string troopId, TroopInfo info, double day)
+        private Unit Create(string partyId, string troopId, TroopInfo info, double day, HashSet<string> names = null)
         {
             var u = new Unit
             {
                 Number = NextNumber++, PartyId = partyId, TroopId = troopId, CultureId = info.CultureId ?? "", GearTier = info.Tier,
                 FullStrength = UnitRules.FullStrength(info.CultureId), SinceDay = day
             };
-            u.Name = UnitRules.NewName(UnitRules.StyleOf(info.CultureId, info.Hired), u.Number, Names(partyId));
+            u.Name = UnitRules.NewName(UnitRules.StyleOf(info.CultureId, info.Hired), u.Number, names ?? Names(partyId));
+            names?.Add(u.Name);
             Put(u);
             return u;
         }

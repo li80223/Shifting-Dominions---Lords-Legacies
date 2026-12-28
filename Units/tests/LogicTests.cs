@@ -212,6 +212,27 @@ public static partial class LogicTests
         PartyRoster A(string id, string owner) { var r = new PartyRoster(id) { Owner = owner }; r.Lines.Add(new RosterLine("emp1", 60)); return r; }
         two.Reconcile(new[] { A("lord1", "lord1"), A("lord2", "lord2"), A("mine", "") }, troops, 1);
         Check("lords: the player's first unit is still the 1st Company", two.InParty("mine")[0].Name == "1st Company" && two.InParty("lord2")[1].Name == "2nd Company");
+        var shared = new UnitStore();
+        PartyRoster Group(string id, string owner, int first, int second)
+        {
+            var r = new PartyRoster(id) { Owner = owner };
+            r.Lines.Add(new RosterLine("emp1", first));
+            if (second > 0) r.Lines.Add(new RosterLine("emp2", second));
+            return r;
+        }
+        shared.Reconcile(new[] { Group("one", "clan", 60, 60), Group("two", "clan", 30, 0), Group("other", "other", 30, 0) }, troops, 1);
+        Check("names: several troop types and parties of one owner share the sequence",
+            shared.Of("one").Select(u => u.Name).Concat(shared.Of("two").Select(u => u.Name))
+                .OrderBy(n => n).SequenceEqual(new[] { "1st Company", "2nd Company", "3rd Company", "4th Company", "5th Company" }.OrderBy(n => n))
+            && shared.Of("other")[0].Name == "1st Company");
+        shared.Rename(shared.Of("one")[0].Number, "8th Company");
+        shared.Reconcile(new[] { Group("two", "clan", 120, 30) }, troops, 2);
+        Check("names: a later reconciliation sees renames in another party of the owner",
+            shared.Of("two").Any(u => u.Name == "9th Company")
+            && shared.Of("one").Concat(shared.Of("two")).Select(u => u.Name).Distinct().Count() == shared.Of("one").Count + shared.Of("two").Count);
+        shared.Reconcile(new[] { Group("one", "clan", 30, 60), Group("two", "clan", 180, 30) }, troops, 3);
+        Check("names: a transfer and new arrivals in one reconciliation keep their names distinct",
+            shared.Of("one").Concat(shared.Of("two")).Select(u => u.Name).Distinct().Count() == shared.Of("one").Count + shared.Of("two").Count);
         UnitView[] seen = two.InParty("lord1");
         two.Fought("mine", troops, 1);
         Check("lords: a change in one party leaves the others' pictures as they are", ReferenceEquals(seen, two.InParty("lord1")));
