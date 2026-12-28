@@ -785,10 +785,10 @@ function showMsg(){
 $("msg-b").onclick=startPreview;
 
 // ---------- saving (db) ----------
-let db=undefined, dirty=new Set(), inflight=new Set(), flushTimer=null, loadNote="Fetching regions…";
+let db=undefined, dirty=new Set(), inflight=new Set(), flushTimer=null, retryTimer=null, retryBlocked=false, loadNote="Fetching regions…";
 const pending=new Map();
 function markDirty(L,f){ dirty.add(L+":"+Math.floor(f/CHUNK)); }
-function flushSoon(){ clearTimeout(flushTimer); flushTimer=setTimeout(flush,700); setSave("Saving…"); }
+function flushSoon(){ clearTimeout(flushTimer); clearTimeout(retryTimer); retryTimer=null; if (!readOnly) retryBlocked=false; flushTimer=setTimeout(flush,700); setSave("Saving…"); }
 function setSave(t,bad){ const s=$("save"); s.textContent=t; s.classList.toggle("bad",!!bad); }
 async function writeChunk(key){
   if (inflight.has(key)) return;
@@ -811,9 +811,19 @@ async function writeMeta(id,m){
   catch(e){ onWriteError(e); }
 }
 function onWriteError(e){
-  if (e && e.code==="invalid_argument"){ readOnly=true; setSave("View only: you can look but not change regions",true); updUndo(); showSel(); }
-  else if (e && e.code==="quota_exceeded") setSave("Storage is full, changes aren't saving",true);
-  else { setSave("Couldn't save, retrying…",true); setTimeout(flush,3000); }
+  if (e && e.code==="invalid_argument"){
+    retryBlocked=true; clearTimeout(retryTimer); retryTimer=null;
+    readOnly=true; setSave("View only: you can look but not change regions",true); updUndo(); showSel();
+  }
+  else if (readOnly) return;
+  else if (e && e.code==="quota_exceeded"){
+    retryBlocked=true; clearTimeout(retryTimer); retryTimer=null;
+    setSave("Storage is full, changes aren't saving",true);
+  }
+  else if (!retryBlocked){
+    setSave("Couldn't save, retrying…",true);
+    if (retryTimer===null) retryTimer=setTimeout(()=>{ retryTimer=null; return flush(); },3000);
+  }
 }
 function applyChunk(L,c,a){
   if (!N){ pending.set(L+":"+c,a); return false; }
