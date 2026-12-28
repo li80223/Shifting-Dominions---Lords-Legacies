@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
 
 namespace RegionMovement
 {
+#if DETOUR_STANDALONE
     // The test constructs a graph directly; the JSON reader is not used.
     public sealed class Seat
     {
@@ -20,6 +22,7 @@ namespace RegionMovement
         public int[] Region, Territory;
         public Seat[] Seats;
     }
+#endif
 
     public static class DetourReuseCheck
     {
@@ -130,6 +133,83 @@ namespace RegionMovement
             Check(Math.Abs(Cost(map, tiedTail, tied.Dangers.Keys, 5) - Cost(map, tiedFresh, tied.Dangers.Keys, 5)) < 1e-9,
                   "equal-cost cached tail is still optimal");
             Console.WriteLine("detour reuse checks passed");
+        }
+
+        sealed class OnceSense : IDangerSense
+        {
+            public int Danger;
+            public bool Once;
+            public void Collect(int block, ICollection<int> dangerous)
+            {
+                if (Danger == 0) return;
+                dangerous.Add(Danger);
+                if (Once) Danger = 0;
+            }
+        }
+
+        static RegionMap Grid()
+        {
+            const int width = 79;
+            var map = new RegionMap { Regions = new Region[width * width + 1], RouteHoursPerUnit = 0.8 };
+            for (int y = 0; y < width; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int id = y * width + x + 1;
+                map.Regions[id] = new Region { Id = id, Kind = RegionKind.Wilds, Hours = 1 + ((x * 17 + y * 31) % 7) * 0.1, Cx = x, Cy = y };
+            }
+            for (int y = 0; y < width; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int id = y * width + x + 1;
+                if (x + 1 < width) Connect(map, id, id + 1);
+                if (y + 1 < width) Connect(map, id, id + width);
+            }
+            return map;
+        }
+
+        static int Trip(RegionMap map, bool once, bool alwaysReplan)
+        {
+            const int width = 79;
+            int here = 19 * width + 19 + 1, goal = 59 * width + 59 + 1;
+            var state = new PartyMoveState();
+            var sense = new OnceSense { Danger = here + 1, Once = once };
+            int hops = 0;
+            while (here != goal && hops < 200)
+            {
+                state.Clock += 0.2; // enough time for one sighting to expire partway through the trip
+                if (alwaysReplan && state.Detour) state.Route = null; // previous behavior's detour search on every hop
+                int next = Next(map, state, here, goal, sense);
+                Check(next != 0 && next != here, "benchmark route progresses");
+                here = next;
+                hops++;
+            }
+            Check(here == goal, "benchmark route reaches destination");
+            return hops;
+        }
+
+        static double MedianTrip(RegionMap map, bool once, bool alwaysReplan)
+        {
+            var samples = new double[5];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                var watch = Stopwatch.StartNew();
+                Trip(map, once, alwaysReplan);
+                watch.Stop();
+                samples[i] = watch.Elapsed.TotalMilliseconds;
+            }
+            Array.Sort(samples);
+            return samples[2];
+        }
+
+        public static void Benchmark()
+        {
+            var map = Grid();
+            int fixedHops = Trip(map, false, false), expiringHops = Trip(map, true, false); // JIT warmup
+            double fixedOld = MedianTrip(map, false, true), fixedNew = MedianTrip(map, false, false);
+            double expiringOld = MedianTrip(map, true, true), expiringNew = MedianTrip(map, true, false);
+            Console.WriteLine("synthetic 6241 block grid, 5 run medians (ms)");
+            Console.WriteLine("stable danger (" + fixedHops + " hops): always replan " + fixedOld.ToString("F2") + ", reuse " + fixedNew.ToString("F2"));
+            Console.WriteLine("one sighting then expiry (" + expiringHops + " hops): always replan " + expiringOld.ToString("F2") + ", reuse " + expiringNew.ToString("F2"));
         }
     }
 }
