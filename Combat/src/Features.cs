@@ -39,6 +39,8 @@ namespace OverhaulCombat
         public static bool Stamina = true;
         /// <summary>Taking hold of a man.</summary>
         public static bool Grapples = true;
+        /// <summary>Pulling a rider off his horse on foot. Needs Damage's IRiderDrag.</summary>
+        public static bool RiderDrag = true;
         /// <summary>The newer hold: a contest for control, a takedown and the mount. Without it the older hold is used.</summary>
         public static bool Contests = true;
         /// <summary>The hold's animation, when the module with it is there. Without it the hands below.</summary>
@@ -101,6 +103,8 @@ namespace OverhaulCombat
 
         /// <summary>The player and soldiers can take hold of an enemy.</summary>
         public static bool Grapple => Grapples && Level >= TestLevel.Everything;
+        /// <summary>The player and soldiers can seize a slow or halted rider on foot.</summary>
+        public static bool SeizeRider => RiderDrag && Grapple && Exhaustion;
 
         // ---- Only NewGrappling ----
 
@@ -215,6 +219,13 @@ namespace OverhaulCombat
 
         /// <summary>Victim, attacker, a swing and no stab: a blow in a hold that got through. False when nothing happened. Main thread only.</summary>
         public static Func<int, int, bool, bool> HoldBlow;
+
+        /// <summary>Attacker, rider, seconds, strength (0 to 2): drags a rider down via Damage's IRiderDrag, or null without it. Main thread only.</summary>
+        public static Func<int, int, float, float, DragAnswer?> DragRider;
+        /// <summary>Attacker, rider, strength (0 to 2): asks Damage's IRiderDrag whether dragging is possible without pulling, or null without it. Main thread only.</summary>
+        public static Func<int, int, float, DragAnswer?> AskRiderDrag;
+        /// <summary>Attacker, victim: about how many clean hits Damage says he needs (PositiveInfinity when he has no weapon), or null without IHitsNeeded. Main thread only.</summary>
+        public static Func<int, int, float?> HitsNeeded;
 
         /// <summary>
         /// Attacker, victim: what Damage says about the blow that has just landed. Null: it says nothing. Only inside the engine's report of that

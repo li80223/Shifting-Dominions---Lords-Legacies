@@ -12,7 +12,7 @@ namespace OverhaulCombat
     public class SubModule : MBSubModuleBase
     {
         /// <summary>Also in SubModule.xml, both project files and DESIGN.md.</summary>
-        public const string Version = "0.16.6";
+        public const string Version = "0.16.7";
 
         private bool _patched;
         private string _error;
@@ -81,7 +81,7 @@ namespace OverhaulCombat
                 ("guard speed", (m, dt) => GuardMoves.Tick(m)), ("soldiers' guards", (m, dt) => SoldierGuards.Tick(m)), ("exhaustion", (m, dt) => Men.Tick(m, dt)), ("archery", (m, dt) => Aiming.Tick(m, dt)),
                 ("soldiers' sprints", (m, dt) => Sprints.Tick(m, dt)), ("blows asked for", (m, dt) => StepAttacks.Tick(m)), ("the initiative", (m, dt) => Initiatives.Tick(m)), ("getting up early", (m, dt) => Grounds.Tick(m)), ("blows", (m, dt) => Blows.Tick(m.CurrentTime)),
                 ("committing to attacks", (m, dt) => Committing.Tick(m)), ("guards", (m, dt) => Guards.Tick(m)), ("the quick step", (m, dt) => QuickStep.Tick(m, dt)), ("pushing", (m, dt) => Pushing.Tick(m)),
-                ("the guarded pace", (m, dt) => Pacing.Tick(m, dt)), ("grappling", (m, dt) => Grappling.Tick(m, dt)), ("steps", (m, dt) => Lunge.Tick(m)), ("the displays", (m, dt) => Screens.Tick(m, dt))
+                ("the guarded pace", (m, dt) => Pacing.Tick(m, dt)), ("grappling", (m, dt) => Grappling.Tick(m, dt)), ("pulling riders", (m, dt) => RiderSeizing.Tick(m, dt)), ("steps", (m, dt) => Lunge.Tick(m)), ("the displays", (m, dt) => Screens.Tick(m, dt))
             };
 
             public override void OnMissionTick(float dt)
@@ -152,6 +152,7 @@ namespace OverhaulCombat
                     bool stopped = affectorAgent != null && Hooks.LastBlow?.Invoke(affectorAgent.Index, affectedAgent.Index) is Landing told && told.Stopped;
                     Men.Staggers(affectedAgent.Index, stopped ? Choices.StoppedShakes : Tuning.StruckTime, Mission.CurrentTime);
                     Grappling.Hit(affectedAgent, affectorAgent);
+                    RiderSeizing.Hit(affectedAgent);
                 }
                 catch (Exception e) { TestLog.Error(e); }
             }
@@ -167,7 +168,7 @@ namespace OverhaulCombat
             private static readonly Action<Agent>[] Forgets =
             {
                 Guards.Forget, GuardMoves.Forget, Committing.Forget, Men.Forget, Aiming.Forget, Pushing.Forget, a => Sprints.Forget(a.Index), a => StepAttacks.Forget(a.Index), a => Blows.Forget(a.Index), a => Initiatives.Forget(a.Index),
-                a => SoldierGuards.Forget(a.Index), Lunge.Stop, Grappling.Forget
+                a => SoldierGuards.Forget(a.Index), Lunge.Stop, Grappling.Forget, RiderSeizing.Forget
             };
 
             protected override void OnEndMission()
@@ -188,6 +189,7 @@ namespace OverhaulCombat
                 StepAttacks.Reset();
                 Blows.Reset();
                 Grappling.Reset();
+                RiderSeizing.Reset();
                 Lunge.Reset();
                 Pacing.Reset();
                 TestLog.Save();

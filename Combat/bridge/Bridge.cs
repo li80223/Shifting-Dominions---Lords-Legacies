@@ -27,6 +27,8 @@ namespace OverhaulCombat
             Try(RegisterInitiative, "who may act first after a stopped blow");
             Try(AskSkills, "what a man's skills change");
             Try(AskLanded, "what a blow did");
+            Try(AskRiderDrag, "pulling riders down");
+            Try(AskHitsNeeded, "how many hits a man needs");
 
             // Looked up each time: Damage and Gear may load after us, or not at all.
             Hooks.IsDown = agent => Services.TryGet(out IInjuries hurt) && (hurt.Of(agent) & Injury.KnockedDown) != 0 && (hurt.Of(agent) & Injury.Unconscious) == 0;
@@ -148,6 +150,46 @@ namespace OverhaulCombat
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static Landing? LastBlow(int attacker, int victim) =>
             Services.TryGet(out ILandedBlows blows) && blows.TryGetLast(attacker, victim, out bool stopped, out float damage) ? new Landing(stopped, damage) : (Landing?)null;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AskRiderDrag()
+        {
+            // Fails here, and not in a battle, when the contracts module doesn't know IRiderDrag yet.
+            GC.KeepAlive(typeof(IRiderDrag));
+            Hooks.DragRider = PullRider;
+            Hooks.AskRiderDrag = QueryRider;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static DragAnswer? PullRider(int attacker, int rider, float seconds, float strength) =>
+            Services.TryGet(out IRiderDrag drag) ? new DragAnswer(Ours(drag.Pull(attacker, rider, seconds, strength, out float progress)), progress) : (DragAnswer?)null;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static DragAnswer? QueryRider(int attacker, int rider, float strength) =>
+            Services.TryGet(out IRiderDrag drag) ? new DragAnswer(Ours(drag.Ask(attacker, rider, strength, out float progress)), progress) : (DragAnswer?)null;
+
+        private static DragOutcome Ours(Overhaul.Contracts.RiderPull pull) =>
+            pull == Overhaul.Contracts.RiderPull.NotPossible ? DragOutcome.NotPossible
+            : pull == Overhaul.Contracts.RiderPull.TooFast ? DragOutcome.TooFast
+            : pull == Overhaul.Contracts.RiderPull.HoldsOn ? DragOutcome.HoldsOn
+            : pull == Overhaul.Contracts.RiderPull.NeedsHelp ? DragOutcome.NeedsHelp
+            : pull == Overhaul.Contracts.RiderPull.Off ? DragOutcome.Off
+            : DragOutcome.NotPossible;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AskHitsNeeded()
+        {
+            GC.KeepAlive(typeof(IHitsNeeded));
+            Hooks.HitsNeeded = QueryHitsNeeded;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static float? QueryHitsNeeded(int attacker, int victim)
+        {
+            if (!Services.TryGet(out IHitsNeeded needed)) return null;
+            HitsAnswer answer = needed.TryGet(attacker, victim, out float hits);
+            return answer == HitsAnswer.Known ? hits : answer == HitsAnswer.NoWeapon ? float.PositiveInfinity : (float?)null;
+        }
 
         private sealed class PublishedAim : IAim
         {

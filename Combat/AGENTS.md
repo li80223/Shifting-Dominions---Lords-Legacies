@@ -39,6 +39,7 @@ It doesn't have: sprint or pushing for other soldiers, armour's effect on breath
 | Quick step | `src/Rules/Step.cs`, `src/QuickStep.cs` |
 | What we read from a soldier or weapon | `src/Fighter.cs` |
 | Grappling: the rules, when a soldier dares it, and the engine side (what F11 turns off after the new grappling) | `src/Rules/Grapple.cs`, `src/Rules/SoldierGrab.cs`, `src/Grappling.cs` |
+| Seizing and dragging a rider on foot (`IRiderDrag`, cooperative AI pile-on, `IHitsNeeded`) | `src/Rules/RiderDrag.cs`, `src/Rules/RiderDragTuning.cs`, `src/RiderSeizing.cs`, `tests/RiderDragTests.cs` |
 | The display of the new hold. `GrappleHudVM.cs` and `OverhaulGrapple.xml` are unchanged copies of `Assets/U7-grapple/bannerlord`: change them there, then copy both | `src/GrappleHud.cs`, `src/GrappleHudVM.cs`, `GUI/Prefabs/OverhaulGrapple.xml` |
 | The new hold's animation A10: playing it, and the module it comes in | `src/HoldClip.cs`, `animations/` (its `README.md` first) |
 | The temporary hands of the new hold, by the engine's arm control, when there is no animation | `src/HoldPose.cs` |

@@ -180,6 +180,7 @@ namespace OverhaulCombat
             string line = Hooks.Fallen?.Invoke(player.Index) is GroundState lies ? Grounds.Line.Say(lies, IsFalling(player), Grounds.CanRise(player) ? Keys.Jump : "", now)
                 : Grounds.Line.Say(Hooks.IsDown(player.Index), IsFalling(player), now);
             if (line == "") line = Grappling.LineFor(player.Index);
+            if (line == "") line = RiderSeizing.LineFor(player.Index, now);
             Met met = _met;
             bool fresh = met != null && now >= met.At && now - met.At < Display.WordStays;
             _data.Says(_open.Left(Men.HelplessUntil(player, now), now), fresh ? met.Word : BlockWord.None, line);
