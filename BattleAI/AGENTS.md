@@ -28,6 +28,7 @@ Module `OverhaulBattleAI` will decide how soldiers, units and commanders behave 
 | How units are worked out from soldiers | `src/Rules/BattleUnit.cs` |
 | Careful soldiers: risk, opening, where a man or a line stands | `src/Rules/Distance.cs` |
 | Careful soldiers among their friends: spacing, stepping in, patience | `src/Rules/Engagement.cs`, numbers in `Tuning.cs` |
+| Foot soldiers against cavalry (charging, passing, halted 4-man converge/seize) | `src/Rules/Riders.cs`, tests in `tests/RiderTests.cs` |
 | Many against one: who faces an enemy, whose turn it is | `src/Rules/Turns.cs`, used in `Engagement.cs` |
 | How fast they go: combat walk, run, sprint | `src/Rules/Pace.cs`, numbers in `Tuning.cs` |
 | Who a soldier's opponent is, and in what role | `src/Game/Opponents.cs` (the only place that asks the game or sets a target), `src/Rules/Opponent.cs`, `Pairing.cs`, `Targeting.cs` (who has to be given back) |
