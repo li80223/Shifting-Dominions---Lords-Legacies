@@ -26,6 +26,7 @@ namespace OverhaulCombat
         private static readonly List<Agent> Near = new List<Agent>();
         private static readonly List<Agent> NearCandidates = new List<Agent>();
         private static readonly List<DragTarget> Targets = new List<DragTarget>();
+        private static readonly List<float> Beside = new List<float>();
         private static readonly List<int> ActiveIds = new List<int>();
         private static Turns _turns;
         private static DragEnd _refused;
@@ -195,6 +196,7 @@ namespace OverhaulCombat
             Near.Clear();
             NearCandidates.Clear();
             Targets.Clear();
+            Beside.Clear();
             ActiveIds.Clear();
             _turns = default;
             _refused = DragEnd.None;
@@ -264,11 +266,18 @@ namespace OverhaulCombat
             DragTarget info = Targets[pick];
             bool helping = info.CurrentDraggers > 0 && HasAllyDragger(mission, soldier, target.Index);
             bool ineffective = !helping || IsWeaponIneffective(soldier, target);
-            float strength = RiderDrag.Strength(breathShare, SkillStrengthOf(soldier));
 
             DragOutcome askOutcome = DragOutcome.HoldsOn;
             if (Hooks.AskRiderDrag != null)
             {
+                float strength;
+                if (helping) strength = RiderDrag.Strength(breathShare, SkillStrengthOf(soldier));
+                else
+                {
+                    // The first man asks for all who can join him, so that a rider too heavy for one is still seized by several.
+                    FindBeside(mission, soldier, target, now);
+                    strength = RiderDrag.TeamStrength(RiderDrag.PlannedStrength(breathShare, SkillStrengthOf(soldier)), Beside);
+                }
                 DragAnswer? ask = Hooks.AskRiderDrag(soldier.Index, target.Index, strength);
                 if (!ask.HasValue) return;
                 askOutcome = ask.Value.Outcome;
@@ -280,6 +289,28 @@ namespace OverhaulCombat
             Pulling[soldier.Index] = 1;
             TestLog.Write("soldier rider drag started: " + Name(soldier) + " -> " + Name(target)
                 + (helping ? " (helping ally)" : " (armour too heavy)") + ", gap " + info.Gap.ToString("0.00") + " m");
+        }
+
+        /// <summary>
+        /// Fills Beside with the strength of the AI soldiers who would pile on once this one takes hold: already in reach of the rider, facing him,
+        /// with breath and both hands to spare. Nobody walks up to a rider for this, so men further away don't count.
+        /// </summary>
+        private static void FindBeside(Mission mission, Agent soldier, Agent rider, float now)
+        {
+            Beside.Clear();
+            var search = AgentProximityMap.BeginSearch(mission, rider.Position.AsVec2, RiderDragTuning.StartReachM);
+            for (; search.LastFoundAgent != null; AgentProximityMap.FindNext(mission, ref search))
+            {
+                Agent man = search.LastFoundAgent;
+                if (man.Index == soldier.Index || !man.IsHuman || !man.IsActive() || !man.IsAIControlled || man.MountAgent != null
+                    || !man.IsFriendOf(soldier) || man.IsRunningAway || man.IsRetreating()
+                    || Pulling.ContainsKey(man.Index) || Grappling.Binds(man.Index) || Features.LeavesOut("pulling riders", man.Index)
+                    || (Sessions.TryGetValue(man.Index, out RiderDragSession his) && his.OnCooldown(now))
+                    || man.Position.Distance(rider.Position) > RiderDragTuning.StartReachM || FacingOf(man, rider) < RiderDragTuning.FacingMin)
+                    continue;
+                float breathShare = BreathOf(man) / Tuning.BreathFull;
+                if (breathShare >= RiderDragTuning.SoldierMinBreathShare) Beside.Add(RiderDrag.PlannedStrength(breathShare, SkillStrengthOf(man)));
+            }
         }
 
         private static bool HasAllyDragger(Mission mission, Agent soldier, int riderId)

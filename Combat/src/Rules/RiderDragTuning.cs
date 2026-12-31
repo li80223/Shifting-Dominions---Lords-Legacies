@@ -38,6 +38,12 @@ namespace OverhaulCombat
         /// <summary>Minimum breath share (0 to 1) an AI soldier needs before initiating or joining a rider drag.</summary>
         public const float SoldierMinBreathShare = 0.30f;
 
+        /// <summary>
+        /// Seconds of pulling an AI soldier allows for when he judges whether to begin (RiderDrag.PlannedStrength). Raise it when soldiers give up
+        /// too many pulls; it depends on BreathPerSecond, MaxHoldSeconds and Damage's DragPerSecond and SeatHalfLife.
+        /// </summary>
+        public const float SoldierPlansForSeconds = 6.5f;
+
         /// <summary>Seconds between AI soldier polls for nearby slow/halted riders.</summary>
         public const float SoldierLookEvery = 0.25f;
 

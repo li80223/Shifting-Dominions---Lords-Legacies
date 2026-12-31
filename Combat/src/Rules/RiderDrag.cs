@@ -94,7 +94,26 @@ namespace OverhaulCombat
             return Math.Max(0f, Math.Min(RiderDragTuning.StrengthMax, raw));
         }
 
+        /// <summary>
+        /// The strength an AI soldier can count on before he takes hold: what he has left near the end of a long pull, not his first tug.
+        /// Damage's answer assumes a steady pull, while Combat drains his breath and ends the pull after MaxHoldSeconds.
+        /// </summary>
+        public static float PlannedStrength(float breathShare, float skillStrength = 0f) =>
+            Strength(Clamp01(breathShare) - RiderDragTuning.BreathPerSecond * RiderDragTuning.SoldierPlansForSeconds / Tuning.BreathFull, skillStrength);
+
+        /// <summary>
+        /// The strength to ask Damage about for a soldier who would be the first at a rider: his own and that of the men beside him who can join,
+        /// up to MaxDraggersPerRider. At most StrengthMax, because Damage counts no more than that for one question.
+        /// </summary>
+        public static float TeamStrength(float own, IReadOnlyList<float> beside)
+        {
+            float all = own;
+            for (int i = 0; beside != null && i < beside.Count && i < RiderDragTuning.MaxDraggersPerRider - 1; i++) all += beside[i];
+            return Math.Max(0f, Math.Min(RiderDragTuning.StrengthMax, all));
+        }
+
         /// <summary>Whether an AI foot soldier near a slow/halted rider should initiate or join a drag.</summary>
+        /// <param name="askOutcome">For the first man, Damage's answer to TeamStrength: NeedsHelp then means that the men beside him don't suffice either.</param>
         public static bool SoldierShouldPull(DragOutcome askOutcome, float breathShare, int currentDraggers, bool allyPulling, bool weaponIneffective)
         {
             if (breathShare < RiderDragTuning.SoldierMinBreathShare || currentDraggers < 0 || currentDraggers >= RiderDragTuning.MaxDraggersPerRider)

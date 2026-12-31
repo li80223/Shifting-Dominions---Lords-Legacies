@@ -120,6 +120,20 @@ static class RiderDragTests
             && !RiderDrag.SoldierShouldPull(DragOutcome.TooFast, 0.8f, 1, allyPulling: true, weaponIneffective: true)
             && !RiderDrag.SoldierShouldPull(DragOutcome.NotPossible, 0.8f, 1, allyPulling: true, weaponIneffective: true));
 
+        // ---- AI soldier planning: the strength he can keep up, and the men beside him ----
+        check("rider drag AI plan: counts on less than his fresh strength, and less still when he is already tired",
+            RiderDrag.PlannedStrength(1f, 0.33f) < RiderDrag.Strength(1f, 0.33f)
+            && RiderDrag.PlannedStrength(0.5f, 0.33f) < RiderDrag.PlannedStrength(1f, 0.33f)
+            && Near(RiderDrag.PlannedStrength(0.3f, 0f), RiderDragTuning.StrengthTiredFloor));
+        check("rider drag AI plan: a lone man starts on a light rider but not on a medium one he would lose hold of",
+            StartsWith(LightRider, 1) && !StartsWith(MediumRider, 1));
+        check("rider drag AI plan: two start on a medium rider, but only three or four on a cataphract",
+            StartsWith(MediumRider, 2) && !StartsWith(Cataphract, 1) && !StartsWith(Cataphract, 2) && StartsWith(Cataphract, 3) && StartsWith(Cataphract, 4));
+        check("rider drag AI plan: men beyond the free places at the rider are not counted",
+            Near(RiderDrag.TeamStrength(0.2f, new[] { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f }), 0.2f * RiderDragTuning.MaxDraggersPerRider)
+            && Near(RiderDrag.TeamStrength(0.5f, null), 0.5f)
+            && Near(RiderDrag.TeamStrength(1.5f, new[] { 1.5f }), RiderDragTuning.StrengthMax));
+
         // ---- AI target selection & cooperative multi-man dragging ----
         var aiTargets = new[]
         {
@@ -146,6 +160,19 @@ static class RiderDragTests
         check("rider drag multi-man: lone man gets NeedsHelp, second joins to unhorse, first cleans up on NotPossible",
             started1 && solo.Active && solo.Outcome == DragOutcome.NeedsHelp && started2 && coop1.Active
             && !coop2.Active && coop2.Ended == DragEnd.Unhorsed && !finish1.Active && finish1.Ended == DragEnd.NotPossible);
+    }
+
+    // Strength at which Damage says a steady pull suffices (Unhorse.Suffices), for its light, medium and heaviest riders.
+    private const float LightRider = 0.60f, MediumRider = 0.81f, Cataphract = 1.65f;
+
+    /// <summary>Whether the first of this many fresh men (Athletics 100) with useless weapons takes hold, with Damage's answer modelled as a threshold.</summary>
+    private static bool StartsWith(float needed, int men)
+    {
+        float each = RiderDrag.PlannedStrength(1f, 1f / 3f);
+        var beside = new float[men - 1];
+        for (int i = 0; i < beside.Length; i++) beside[i] = each;
+        DragOutcome ask = RiderDrag.TeamStrength(each, beside) > needed ? DragOutcome.HoldsOn : DragOutcome.NeedsHelp;
+        return RiderDrag.SoldierShouldPull(ask, 1f, 0, allyPulling: false, weaponIneffective: true);
     }
 
     private static bool Near(float a, float b) => Math.Abs(a - b) < 0.001f;
