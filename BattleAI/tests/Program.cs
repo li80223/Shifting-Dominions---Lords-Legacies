@@ -29,7 +29,7 @@ static partial class Program
     /// <summary>Without words: every group. With words, such as "morale volleys": only those groups.</summary>
     static void Main(string[] only)
     {
-        var groups = new (string Name, Action Run)[] { ("first", First), ("conduct", ConductTests), ("plan", PlanTests), ("morale", MoraleTests), ("volleys", VolleyTests), ("grapple", GrappleTests), ("care", CareTests), ("pairing", PairingTests), ("timed", TimedTests), ("battles", SimTests) };
+        var groups = new (string Name, Action Run)[] { ("first", First), ("conduct", ConductTests), ("plan", PlanTests), ("morale", MoraleTests), ("volleys", VolleyTests), ("grapple", GrappleTests), ("care", CareTests), ("pairing", PairingTests), ("timed", TimedTests), ("riders", RiderTests), ("battles", SimTests) };
         if (only.Length == 1 && only[0] == "table") { TimedTable(); return; }
         if (only.Length == 1 && only[0] == "skill") { SkillWhy(); return; }
         if (only.Length == 1 && only[0] == "why") { TimedWhy(); return; }
