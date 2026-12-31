@@ -853,6 +853,7 @@ ContestTests.Run(Check);
 AimTests.Run(Check);
 DisplayTests.Run(Check);
 DisplayTests.Rising(Check);
+RiderDragTests.Run(Check);
 
 Console.WriteLine(failures == 0 ? "All checks passed" : failures + " checks FAILED");
 return failures == 0 ? 0 : 1;

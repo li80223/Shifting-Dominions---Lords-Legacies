@@ -539,13 +539,14 @@ While locked, the player's "control block direction" option counts as automatic 
 
 Only `bridge/` touches the contracts library. It is loaded from the `OverhaulContracts` module, never from a copy of our own; without that module, Combat runs alone.
 
-## 11. The prototype (0.16.6)
+## 11. The prototype (0.16.7)
 
 **Everything is on from the start of every battle** (the user, 2026-12-26: "Lets keep the combat on as a whole by default"). The first F11 is the newer grappling, a test of its own; the others only turn things down. Each says in words what is on. The next battle starts with everything again.
 - **Combat-ready & shooting stance (`Q`):** On foot, tapping `Q` toggles ready stance even with no enemies nearby. With a melee weapon, tapping `Q` auto-locks an enemy under the dot up to **35 m** (breaking at **42 m** or 1.5 s out of sight into untargeted ready stance), and holding `Q` locks or cycles targets without leaving stance. With a bow, crossbow, or thrown weapon, `Q` enters free-aim shooting stance (no target auto-lock). Horseback stays unlocked.
 - **Stance gating & movement:** On foot, no melee swings, wheel-up stabs/bashes, or blocks/parries are possible outside ready stance, and bows, crossbows, and thrown weapons require shooting stance to draw/shoot (crossbow reloading is allowed outside stance). While in stance, movement is reduced (`60%` ahead, `50%` sideways, `45%` back) at any distance. Holding **Left Shift** while moving forward temporarily overrides stance speed to sprint (dropping guard and attacks while sprinting).
 - **Ranged stamina, live sway & `IAim`:** Drawing, holding full draw, and spanning heavy crossbows drain breath and battle stamina (`Aiming.cs`). Camera bearing and elevation sway physically by skill, bow weight (`Gear`), footing, wounds, and exhaustion while `IAim` zeroes hidden player spread in `Damage` and updates AI archers' spread dynamically as they tire.
 - **AI melee & ranged:** Engaged AI melee soldiers and drawing/aiming AI archers adopt the same reduced stance speed (idempotent with `Battle AI`), cannot attack or block while sprinting, and spend breath/stamina on melee and ranged actions.
+- **Seizing a rider on foot (`C` hold, built in 0.16.7):** On foot, holding `C` next to a slow/halted enemy rider (<= 1.5 m/s, within 2.0 m) grabs on and pulls through Damage's `IRiderDrag` (`src/RiderSeizing.cs`, `src/Rules/RiderDrag.cs`). Both hands stay occupied while pulling (attack, defend, kick, jump suppressed), breath drains continuously, and releasing `C`, getting hit, running out of breath, or the horse pulling away breaks grip. Nearby AI foot soldiers autonomously pile onto a rider an ally is already dragging (up to 4) or seize a halted heavy rider when their weapon is ineffective (`IHitsNeeded` / chest armour fallback). The first soldier begins only if he and the soldiers already in reach and facing the rider can finish it: he asks Damage with their strength together, counted as it is after 6.5 s of pulling (`SoldierPlansForSeconds`, undecided), because breath drains and a pull ends after 8 s. Offline that means one man for a light rider, two for a medium one, three or four for a cataphract. Nobody walks up to a rider for this. Without Damage or Contracts 0.3.13 it disables cleanly.
 
 | F11 | What is on |
 |---|---|
@@ -576,7 +577,7 @@ After an error in the controls it returns to the game's own controls for the res
 
 ### Testing it
 
-For **0.16.6, never run in the game**. With Contracts 0.3.13 (0.3.12 brought `IInitiative`, 0.3.10 `IFallen`, 0.3.7 `IFocus`; an older one costs only those), Damage and Battle AI on: without Damage there is no sprint, swings keep the game's own speed, tired ones stay strong, and nobody is knocked down. A custom battle on foot, never a campaign save.
+For **0.16.7, never run in the game**. With Contracts 0.3.13 (0.3.13 brought `IRiderDrag`, 0.3.12 `IInitiative`, 0.3.11 `IHitsNeeded`, 0.3.10 `IFallen`, 0.3.7 `IFocus`; an older one costs only those), Damage and Battle AI on: without Damage there is no sprint, swings keep the game's own speed, tired ones stay strong, nobody is knocked down, and rider seizing stays off. A custom battle on foot, never a campaign save.
 
 **Keys**
 
@@ -591,7 +592,7 @@ For **0.16.6, never run in the game**. With Contracts 0.3.13 (0.3.12 brought `II
 | **Right mouse, hold** | With a shield: keep it up. With a weapon: nothing more than the one block |
 | **Space** | Quick step in the stance |
 | **Left Shift** + forward | Sprint; the guard is down |
-| **C** | Take hold of a man in front of you |
+| **C** | Take hold of a man in front of you; hold **C** beside a slow/halted enemy rider to drag him off his horse |
 | **Left Alt + wheel up** | Change weapon |
 | **F11** | First the new grappling, then things are turned off, step by step |
 | **F10** | Another way of looking at the target; the third press turns our controls off, the fourth brings them back |
@@ -638,6 +639,17 @@ For **0.16.6, never run in the game**. With Contracts 0.3.13 (0.3.12 brought `II
 | 10 | Look at both men's hands | Is the free hand on the other's wrist? **Do weapons and gear stay in place?** |
 | 11 | Let a third man hit one of you; kill him in the hold | It ends at once, nobody stays stuck |
 | 12 | F11 five more times, back to "EVERYTHING IS ON" | The usual hold again |
+
+**Seizing a rider on foot** (with Damage 0.21.1+ and Contracts 0.3.13+ on, at "EVERYTHING IS ON" or "NEW GRAPPLING")
+
+| # | Do | You should see |
+|---|---|---|
+| 1 | Stand beside a halted light enemy rider and hold **C** | Status line shows `"Pulling rider: ..%"`, breath drains, both hands are occupied (cannot swing/block), then `"Unhorsed!"` and he enters Damage's `Thrown` fall |
+| 2 | Hold **C** beside a halted heavy cataphract alone | Status line shows `"Needs help (..%)"`; one average man cannot unhorse him alone |
+| 3 | Repeat with 1–3 allied foot soldiers beside the halted cataphract | Allies join automatically (weapons held while pulling); combined pull reaches 100% and unhorses him, freeing everyone cleanly |
+| 4 | Let three or four foot soldiers whose weapons don't get through stand around a halted cataphract, without pulling yourself | They take hold by themselves within about a second and bring him down; one or two alone keep fighting instead |
+| 5 | Hold **C** as the horse accelerates past 1.5 m/s | Brief `"Horse pulling away"`, then `"Horse broke free"`; all controls return immediately |
+| 6 | Take a hit while holding **C**, or release **C** mid-pull | `"Grip broken"` (on hit) or silent release; controls, guard and attacks work normally at once |
 
 
 #### What it records

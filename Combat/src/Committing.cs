@@ -173,7 +173,7 @@ namespace OverhaulCombat
         {
             if (!agent.IsHuman) return;
             agent.AddComponent(new Reins(agent));
-            if (Features.Commit || Features.Grapple || Features.OwnBlock || Features.Pace || Features.Aim) agent.SetHasOnAiInputSetCallback(true);
+            if (Features.Commit || Features.Grapple || Features.SeizeRider || Features.OwnBlock || Features.Pace || Features.Aim) agent.SetHasOnAiInputSetCallback(true);
         }
 
         public static void Tick(Mission mission)
@@ -616,7 +616,7 @@ namespace OverhaulCombat
 
             public override void OnAIInputSet(ref Events eventFlag, ref Flags movementFlag, ref Vec2 inputVector)
             {
-                if (Agent.IsMainAgent || Grappling.Hold(Agent.Index, ref eventFlag, ref movementFlag, ref inputVector) || !Features.Commit && !Features.OwnBlock && !Features.Pace) return;
+                if (Agent.IsMainAgent || Grappling.Hold(Agent.Index, ref eventFlag, ref movementFlag, ref inputVector) || RiderSeizing.Hold(Agent.Index, ref eventFlag, ref movementFlag, ref inputVector) || !Features.Commit && !Features.OwnBlock && !Features.Pace) return;
                 try
                 {
                     _asked = true;

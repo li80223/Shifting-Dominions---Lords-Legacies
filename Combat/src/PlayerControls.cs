@@ -107,6 +107,7 @@ namespace OverhaulCombat
             Exertion.Reset();
             GuardDirection.Reset();
             QuickStep.Reset();
+            RiderSeizing.Reset();
             KeyFilter.Clear();
             Flick.Reset();
             SwingFlick.Reset();
@@ -176,7 +177,7 @@ namespace OverhaulCombat
                     if (Features.Level == TestLevel.Off) { ReleaseLock(__instance, player); Committing.Release(player); }
                     TestLog.Show("F11: " + (over ? "started over, " : "") + Features.Describe());
                 }
-                if (Idle) { _byHand = _sprintOverride = false; Facing = null; Exertion.Stop(player); Aiming.StopPlayer(player); return; }
+                if (Idle) { _byHand = _sprintOverride = false; Facing = null; Exertion.Stop(player); Aiming.StopPlayer(player); RiderSeizing.Release(player.Index, mission.CurrentTime); return; }
 
                 bool mounted = player.MountAgent != null;
                 // On the ground the jump key gets him up, and does nothing else until it was let go.
@@ -310,6 +311,7 @@ namespace OverhaulCombat
                 bool mounted = player.MountAgent != null;
                 bool inStance = !Features.Stance || mounted || Lock.Ready;
                 bool canFight = inStance && !SprintOverridesStance && !Readying.Waiting;
+                if (RiderSeizing.IsPulling(player.Index)) { if (Choices.SwingsGo) Moves.Used(); RiderSeizing.HoldPlayer(player); return; }
                 if (!Fighter.HasMeleeInHand(player))
                 {
                     if (Fighter.HasRangedInHand(player) && !canFight)
@@ -393,6 +395,30 @@ namespace OverhaulCombat
         {
             bool space = input.IsGameKeyDown(CombatHotKeyCategory.Jump), held = Features.Grapple && Grappling.InHold(player.Index);
             _spaceDead = Space.SpaceMeans(held || _lies, false, space) == HoldKeys.Space.Nothing && space;
+
+            bool riderHandled = false;
+            if (player.MountAgent == null && (canFight || RiderSeizing.IsPulling(player.Index)))
+            {
+                riderHandled = RiderSeizing.Player(mission, player, Find(Lock.Target), input.IsKeyDown(GrappleKey), input.IsKeyPressed(GrappleKey), now);
+                if (RiderSeizing.IsPulling(player.Index))
+                {
+                    Moves.Reset();
+                    Parry.Cancel();
+                    TimedBlocks.Stop(player);
+                    _defendDown = input.IsGameKeyDown(CombatHotKeyCategory.Defend);
+                    GuardDirection.Before(player, null, now);
+                    Exertion.Tick(player, false, now, dt);
+                    _stabPressed = false;
+                    _parryHeld = false;
+                    _lastSwing = Fighter.SwingOf(player);
+                    KeyFilter.HideAttack = KeyFilter.HideKick = KeyFilter.HideJump = KeyFilter.HideWheelUp = KeyFilter.HideLockTarget = true;
+                    KeyFilter.Defend = false;
+                    KeyFilter.Active = true;
+                    return true;
+                }
+            }
+            else RiderSeizing.Release(player.Index, now);
+
             if (!Features.Grapple || !melee || !canFight && !held && !Grappling.Binds(player.Index)) return false;
 
             float across = input.GetMouseMoveX(), up = -input.GetMouseMoveY();
@@ -409,7 +435,7 @@ namespace OverhaulCombat
             bool wheel = !input.IsKeyDown(InputKey.LeftAlt) && input.IsKeyPressed(InputKey.MouseScrollUp);
             bool bound = Grappling.Player(mission, player, Find(Lock.Target), new HoldInput
             {
-                Grapple = input.IsKeyPressed(GrappleKey), Space = space, Forward = ahead > 0.3f, Back = ahead < -0.3f,
+                Grapple = !riderHandled && input.IsKeyPressed(GrappleKey), Space = space, Forward = ahead > 0.3f, Back = ahead < -0.3f,
                 Blow = _stabPressed || input.IsGameKeyDown(CombatHotKeyCategory.Attack), Parry = input.IsGameKeyPressed(CombatHotKeyCategory.Defend),
                 X = aside, Y = ahead, MouseX = across, MouseY = up, Stab = wheel, Takedown = input.IsKeyPressed(InputKey.MiddleMouseButton),
                 BlowSide = _blowSide, GuardSide = Choices.Guard == GuardTurns.Player || Choices.Guard != GuardTurns.ByItself && now < _holdGuardEnds ? _holdGuard : Side.None
@@ -756,7 +782,14 @@ namespace OverhaulCombat
             KeyFilter.Clear();
             GuardDirection.Reset();
             QuickStep.Reset();
-            try { Exertion.Stop(Agent.Main); Committing.Release(Agent.Main); Aiming.StopPlayer(Agent.Main); }
+            try
+            {
+                Agent player = Agent.Main;
+                if (player != null) RiderSeizing.Release(player.Index, _mission?.CurrentTime ?? _lastTick);
+                Exertion.Stop(player);
+                Committing.Release(player);
+                Aiming.StopPlayer(player);
+            }
             catch (Exception again) { TestLog.Write(again.ToString()); }
             if (!_failed) return;
             TestLog.Show("errors kept happening; back to the game's own controls (see Reports\\combat-test.txt)");
