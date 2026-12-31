@@ -37,8 +37,12 @@ namespace OverhaulBattleAI.Rules
     public struct RiderView
     {
         public float Gap, HorseSpeed;
-        /// <summary>Cosine of horse velocity toward this footman (-1..1), and signed lateral offset to pick the shorter sidestep side.</summary>
-        public float TowardCos, LateralCross;
+        /// <summary>Cosine of horse velocity toward this footman (-1..1).</summary>
+        public float TowardCos;
+        /// <summary>XY cross product of horse velocity v and footman position minus horse position d,
+        /// computed as v.X * d.Y - v.Y * d.X. Facing the oncoming horse, step right for positive
+        /// values, left for negative values, and right on a head-on tie.</summary>
+        public float LateralCross;
         public float SlowForSeconds;
         public bool HeavyRider;
         public float OwnReachM;
@@ -103,6 +107,7 @@ namespace OverhaulBattleAI.Rules
     public sealed class HaltedRiderGroup
     {
         private readonly Dictionary<int, (float Seen, bool Priority)> _men = new Dictionary<int, (float, bool)>();
+        private readonly List<int> _expired = new List<int>(RiderTuning.ConvergeMaxMen);
         private float _windowOpened = float.NegativeInfinity;
 
         public int Count => _men.Count;
@@ -160,10 +165,10 @@ namespace OverhaulBattleAI.Rules
         {
             if (_men.Count == 0) return;
             if (now < _windowOpened) { Clear(); return; }
-            var expired = new List<int>();
+            _expired.Clear();
             foreach (var entry in _men)
-                if (now - entry.Value.Seen > RiderTuning.TogetherWindowSeconds) expired.Add(entry.Key);
-            for (int i = 0; i < expired.Count; i++) _men.Remove(expired[i]);
+                if (now - entry.Value.Seen > RiderTuning.TogetherWindowSeconds) _expired.Add(entry.Key);
+            for (int i = 0; i < _expired.Count; i++) _men.Remove(_expired[i]);
             if (_men.Count == 0) _windowOpened = float.NegativeInfinity;
         }
 
