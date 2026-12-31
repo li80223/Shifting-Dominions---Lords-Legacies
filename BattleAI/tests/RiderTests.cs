@@ -56,12 +56,23 @@ static partial class Program
         Check(group.TryJoin(6, priority: true, 11.7f) && group.Count == RiderTuning.ConvergeMaxMen,
             "a hook or heavy-weapon man takes priority over one ordinary man when the group is full");
         Check(!group.TryJoin(7, true, 10f + RiderTuning.TogetherWindowSeconds + 0.1f),
-            "nobody new joins once the 2 s window has closed");
+            "a full group swaps nobody once the 2 s window has closed");
         group.Leave(1); group.Leave(2); group.Leave(3); group.Leave(4); group.Leave(6);
         Check(group.Count == 0 && group.TryJoin(8, false, 15f), "once everyone leaves, a fresh group opens a new window");
         group.Prune(18f);
         Check(group.Count == 0 && group.TryJoin(8, false, 18f), "an expired man can rejoin a new group");
         group.Prune(18.1f);
         Check(group.Count == 1, "the previous prune does not remove the returning man");
+
+        // One man who stays on the rider must not keep the free places shut
+        var lone = new HaltedRiderGroup();
+        for (float t = 0f; t <= 10f; t += 0.5f) lone.TryJoin(1, false, t);
+        var second = new RiderView { Gap = 3f, HorseSpeed = 0.3f, SlowForSeconds = 10f, HeavyRider = true, OwnReachM = 1.8f,
+            AlliesOnRider = lone.Count, TogetherWindowLeft = lone.WindowLeft(10f) };
+        Check(AntiCavalry.Choose(second) == FootVsRider.Converge, "a second man goes in although the first has been there longer than 2 s");
+        Check(lone.TryJoin(2, false, 10f) && lone.Count == 2, "... and gets one of the free places");
+        Check(lone.WindowLeft(11f) > 0.9f && lone.WindowLeft(11f) < 1.1f, "... which opens a new 2 s window for the others");
+        Check(lone.TryJoin(3, false, 11f) && lone.TryJoin(4, true, 11.5f) && !lone.TryJoin(5, false, 11.6f) && lone.WindowLeft(13f) == 0f,
+            "the new window fills up to four, and a full group lets nobody else in");
     }
 }

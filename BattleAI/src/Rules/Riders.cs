@@ -102,7 +102,7 @@ namespace OverhaulBattleAI.Rules
 
     /// <summary>
     /// Coordinates up to four footmen converging together on one halted rider so their shakes stack before decaying.
-    /// The first man in opens a 2 s window; hooks and heavy anti-rider weapons can take priority over ordinary attackers.
+    /// The first man in opens a 2 s window. When it has closed and places are still free, the next man in opens a new one. Hooks and heavy anti-rider weapons can take priority over ordinary attackers.
     /// </summary>
     public sealed class HaltedRiderGroup
     {
@@ -112,11 +112,17 @@ namespace OverhaulBattleAI.Rules
 
         public int Count => _men.Count;
 
+        /// <summary>
+        /// Seconds the next man has to go in (RiderView.TogetherWindowLeft). A closed window counts as a whole new one while places are free,
+        /// so a man who stays on the rider never keeps the others out. 0 for an empty group, and for a full one whose window has closed.
+        /// </summary>
         public float WindowLeft(float now)
         {
             if (float.IsNegativeInfinity(_windowOpened)) return 0f;
             if (now < _windowOpened) { Clear(); return 0f; }
-            return Math.Max(0f, RiderTuning.TogetherWindowSeconds - (now - _windowOpened));
+            float left = RiderTuning.TogetherWindowSeconds - (now - _windowOpened);
+            if (left > 0f) return left;
+            return _men.Count < RiderTuning.ConvergeMaxMen ? RiderTuning.TogetherWindowSeconds : 0f;
         }
 
         /// <summary>Prunes men who stopped reporting and returns whether this man may join the group right now.</summary>
@@ -134,12 +140,13 @@ namespace OverhaulBattleAI.Rules
                 _men[man] = (now, priority);
                 return true;
             }
-            if (WindowLeft(now) <= 0f) return false;
             if (_men.Count < RiderTuning.ConvergeMaxMen)
             {
+                if (now - _windowOpened >= RiderTuning.TogetherWindowSeconds) _windowOpened = now;
                 _men[man] = (now, priority);
                 return true;
             }
+            if (WindowLeft(now) <= 0f) return false;
             // A hook or heavy anti-rider weapon may replace one non-priority man when full.
             if (priority)
             {

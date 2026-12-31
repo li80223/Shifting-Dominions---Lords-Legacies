@@ -486,7 +486,7 @@ What this says:
 - **How fast men back away** matters too. At 1 m/s, Combat's figure, a third of the blows or more meet air; at 2.4 m/s half do, and a master wins 54% against two. That is to be seen in the report of a real battle.
 - The fights are longer than Combat's (half of its duels are over in 15 s), because our men rest and wait for their turn.
 
-**Foot soldiers against riders: a plan, nothing built** (2026-12-26). The user: "We need more mechanics to dismount cavalry, but it should be pretty difficult." Damage's rule: a blow shakes a rider by its push, shakes add up and halve every 3 s, riding skill and armour weight hold him; a lance or braced spear at a gallop throws anyone; hooks and hands work only on a halted or slow horse. Today a man on foot gets no hint from us about a rider.
+**Foot soldiers against riders: a plan** (2026-12-26). The rules for cases 1 to 5 are written and tested offline (`src/Rules/Riders.cs`), but nothing in the game uses them yet. The user: "We need more mechanics to dismount cavalry, but it should be pretty difficult." Damage's rule: a blow shakes a rider by its push, shakes add up and halve every 3 s, riding skill and armour weight hold him; a lance or braced spear at a gallop throws anyone; hooks and hands work only on a halted or slow horse. Today a man on foot gets no hint from us about a rider.
 
 1. **Which case it is,** from the horse's speed and direction: *charges* (fast, at him), *passes* (fast, not at him), *halted* (slow for about half a second).
 2. **Charges, and he has a spear that braces:** he stands still, faces the horse, spear out, no quick step. The engine lowers the spear itself. A unit under a charge puts these men in front; that belongs to the unit rules (4.3) and needs time before the charge.
@@ -495,7 +495,7 @@ What this says:
 5. **Passes:** nobody runs after him. Who is in reach may strike once.
 6. **Riders in turn** shouldn't stop among foot. That is the riders' part and comes later.
 
-*With only men on foot and our turn rules* we can do 1, 3 and 5, and most of 4: a turn needs a "together" (the first man in opens it for 2 s, up to four), and pairing must allow four on a rider. Case 2 works for a man who already holds the spear and stands. *How often it is seen depends on the troops:* 14 of 178 foot types have a bracing weapon, 6 a spear for throwing riders, 3 a hook.
+*With only men on foot and our turn rules* we can do 1, 3 and 5, and most of 4: a turn needs a "together" (the first man in opens it for 2 s, up to four; when it has closed and places are free, the next man in opens it again), and pairing must allow four on a rider. Case 2 works for a man who already holds the spear and stands. *How often it is seen depends on the troops:* 14 of 178 foot types have a bracing weapon, 6 a spear for throwing riders, 3 a hook.
 
 *Needed from others.* Damage: how shaken a rider is, 0 to 1, and whether a given man's weapon can shake him at this speed, or we count blows blindly. Combat: hints that work against riders (`IFocus` toward a rider: may he swing, does he face the horse?), a step sideways on request, and seizing a rider for soldiers. Contracts: an entry for each. Unknown until tried in a battle: whether the engine keeps a man still and his spear lowered when we ask, and whether he can get out of the way in time.
 
