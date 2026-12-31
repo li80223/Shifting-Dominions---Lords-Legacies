@@ -236,7 +236,7 @@ const regRgb = id => hsl((id*137.508)%360,.62,.6);
 const terrRgb = id => hsl((id*97.3+40)%360,.6,.52);
 
 // ---------- map data ----------
-let N = 0, VX, VY, FS, FV, FT, AREA, CX, CY, BB, EA, EB, E0, E1, NS, NB, ST = [], SEATS = [], VFACE = [], PORTS = [];
+let N = 0, VX, VY, FS, FV, FT, AREA, CX, CY, BB, EA, EB, E0, E1, NS, NB, ST = [], SEATS = [], VFACE = [], SFACE = [], PORTS = [];
 const NAVAL = new Set([11,18,19,25]); // what War Sails ships can sail: river, coastal sea, open sea, under bridges (not small streams)
 let minX, maxX, minY, maxY, grid, gcell = 8, gw, gh;
 let reg, terr;                 // Int32Array per face: region id, territory id (0 = none)
@@ -286,6 +286,7 @@ function prepare(m){
   // territory seats: towns and castles keep ids 1..133 (file order); villages follow, 134.. in file order
   SEATS = [...ST.filter(s=>s[3]!=="v"), ...ST.filter(s=>s[3]==="v")].map((s,i)=>({id:i+1, name:s[0], x:s[1], y:s[2], k:s[3], face:seatFace(s[1],s[2])}));
   VFACE = ST.map(s=>s[3]==="v" ? seatFace(s[1],s[2]) : -1);
+  SFACE = ST.map(s=>faceAt(s[1],s[2]));
   // the game's own ports (War Sails settlements.xml port_posX/Y): the gate's land face and the water face the fleet docks in
   PORTS = ST.filter(s=>s.length>=6).map(s=>({name:s[0], k:s[3], x:s[1], y:s[2], px:s[4], py:s[5], land:seatFace(s[1],s[2]), water:navalFace(s[4],s[5])}));
 }
@@ -657,7 +658,7 @@ function facesOf(a,id){ const r=[]; for (let f=0;f<N;f++) if (a[f]===id) r.push(
 function summary(fs,a,id){
   let area=0, sx=0, sy=0; const byT=new Map(), nbs=new Set();
   for (const f of fs){ area+=AREA[f]; byT.set(FT[f],(byT.get(FT[f])||0)+AREA[f]); sx+=CX[f]*AREA[f]; sy+=CY[f]*AREA[f]; }
-  for (let e=0;e<EA.length;e++){ if (EB[e]<0) continue; const x=a[EA[e]], y=a[EB[e]]; if (x===id && y>0 && y!==id) nbs.add(y); else if (y===id && x>0 && x!==id) nbs.add(x); }
+  for (const f of fs) for (let k=NS[f];k<NS[f+1];k++){ const y=a[NB[k]]; if (y>0 && y!==id) nbs.add(y); }
   return {area, byT, nbs, cx: area? sx/area:0, cy: area? sy/area:0};
 }
 const barsHtml=(byT,area)=>[...byT].sort((a,b)=>b[1]-a[1]).map(([t,a])=>`<div><span>${esc(terName(t))}</span><i style="width:${(a/(area||1)*150).toFixed(0)}px;background:${(TER[t]||["","#888"])[1]}"></i><em>${Math.round(a/(area||1)*100)}%</em></div>`).join("");
@@ -698,7 +699,7 @@ function showRegion(){
   const tMain=[...ts].sort((a,b)=>b[1]-a[1])[0];
   let near="";
   if (m.area){ let bd=Infinity; for (const s of SEATS){ if (s.k==="v") continue; const d=Math.hypot(s.x-m.cx,s.y-m.cy); if (d<bd){bd=d; near=s.name+" ("+Math.round(d)+" away)";} } }
-  const inside=ST.filter(([nm,x,y])=>{ const f=faceAt(x,y); return f>=0 && reg[f]===selR; }).map(s=>s[0]);
+  const inside=ST.filter((s,i)=>SFACE[i]>=0 && reg[SFACE[i]]===selR).map(s=>s[0]);
   if (riDirty) regionInfo();
   const ri=RI.get(selR), sh=ri ? [...ri.shore] : [];
   const WNAME={18:"coastal sea",19:"open sea",11:"a river",25:"water under a bridge"};
