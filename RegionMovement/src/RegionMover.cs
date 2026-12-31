@@ -46,6 +46,8 @@ namespace RegionMovement
         internal double Clock;                    // base-speed hours this party has moved
         internal Dictionary<int, double> Dangers; // block -> when to forget the danger seen there
         internal bool Detour;                     // the current route was planned around dangers
+        internal long DangerVersion;              // changes only when a remembered block is added or forgotten
+        internal long RouteDangerVersion;         // danger set used when the current detour was planned
     }
 
     /// <summary>
@@ -152,9 +154,15 @@ namespace RegionMovement
         {
             if (LookForDanger(s, here, goal, danger))
             {
+                if (s.Detour && s.Route != null && s.RouteGoal == goal && s.RouteDangerVersion == s.DangerVersion)
+                {
+                    int i = s.Route.IndexOf(here);
+                    if (i >= 0 && i + 1 < s.Route.Count) return s.Route[i + 1];
+                }
                 s.Route = RegionRoute.Find(map, here, goal, s.Dangers.Keys, DangerHours);
                 s.RouteGoal = goal;
                 s.Detour = true;
+                s.RouteDangerVersion = s.DangerVersion;
                 return s.Route != null && s.Route.Count > 1 ? s.Route[1] : 0;
             }
             if (s.Detour) { s.Route = null; s.Detour = false; }
@@ -176,9 +184,13 @@ namespace RegionMovement
             danger.Collect(here, seen);
             if (seen.Count == 0 && (s.Dangers == null || s.Dangers.Count == 0)) return false;
             if (s.Dangers == null) s.Dangers = new Dictionary<int, double>();
-            foreach (int block in seen) s.Dangers[block] = s.Clock + DangerMemory;
+            foreach (int block in seen)
+            {
+                if (!s.Dangers.ContainsKey(block)) s.DangerVersion++;
+                s.Dangers[block] = s.Clock + DangerMemory;
+            }
             foreach (int old in new List<int>(s.Dangers.Keys))
-                if (s.Dangers[old] <= s.Clock) s.Dangers.Remove(old);
+                if (s.Dangers[old] <= s.Clock) { s.Dangers.Remove(old); s.DangerVersion++; }
             foreach (int block in s.Dangers.Keys)
                 if (block != goal && block != here) return true;
             return false;
