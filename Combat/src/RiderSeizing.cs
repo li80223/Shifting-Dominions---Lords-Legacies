@@ -230,8 +230,7 @@ namespace OverhaulCombat
             float breathShare = breath / Tuning.BreathFull;
             if (breathShare < RiderDragTuning.SoldierMinBreathShare || Busy(soldier, now)) return;
 
-            RiderDragSession session = SessionOf(soldier.Index);
-            if (session.OnCooldown(now)) return;
+            if (Sessions.TryGetValue(soldier.Index, out RiderDragSession session) && session.OnCooldown(now)) return;
 
             FindNearRiders(mission, soldier, null, RiderDragTuning.StartReachM);
             if (Near.Count == 0) return;
@@ -276,6 +275,7 @@ namespace OverhaulCombat
             }
             if (!RiderDrag.SoldierShouldPull(askOutcome, breathShare, info.CurrentDraggers, helping, ineffective)) return;
 
+            session ??= SessionOf(soldier.Index);
             if (!session.TryStart(target.Index, info.Gap, info.Facing, info.HorseSpeed, breath, info.CurrentDraggers, false, now, out _)) return;
             Pulling[soldier.Index] = 1;
             TestLog.Write("soldier rider drag started: " + Name(soldier) + " -> " + Name(target)
@@ -450,8 +450,7 @@ namespace OverhaulCombat
         private static float FacingOf(Agent from, Agent to)
         {
             Vec2 delta = (to.Position - from.Position).AsVec2;
-            float len = delta.Length;
-            return len < 0.001f ? 1f : from.LookDirection.AsVec2.Normalized().DotProduct(delta / len);
+            return delta.Normalize() < 0.001f ? 1f : from.LookDirection.AsVec2.Normalized().DotProduct(delta);
         }
 
         private static string Name(Agent agent) => agent.IsMainAgent ? "you" : agent.Name + " " + agent.Index;

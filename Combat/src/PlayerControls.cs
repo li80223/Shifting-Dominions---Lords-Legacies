@@ -782,7 +782,14 @@ namespace OverhaulCombat
             KeyFilter.Clear();
             GuardDirection.Reset();
             QuickStep.Reset();
-            try { Exertion.Stop(Agent.Main); Committing.Release(Agent.Main); Aiming.StopPlayer(Agent.Main); }
+            try
+            {
+                Agent player = Agent.Main;
+                if (player != null) RiderSeizing.Release(player.Index, _mission?.CurrentTime ?? _lastTick);
+                Exertion.Stop(player);
+                Committing.Release(player);
+                Aiming.StopPlayer(player);
+            }
             catch (Exception again) { TestLog.Write(again.ToString()); }
             if (!_failed) return;
             TestLog.Show("errors kept happening; back to the game's own controls (see Reports\\combat-test.txt)");
