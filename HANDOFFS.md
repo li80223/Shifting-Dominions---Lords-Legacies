@@ -98,6 +98,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch-check.ps1 -ModDl
 
 ---
 
+### 2026-12-30, Combat & Battle AI — rider seizing (`IRiderDrag`) and anti-cavalry rules
+STATUS:  Combat 0.16.7 adds foot-vs-rider seizing (`Rules/RiderDrag.cs`, `RiderDragTuning.cs`, `RiderSeizing.cs`, `Bridge.cs` `IRiderDrag` + `IHitsNeeded`, player hold-`C`, AI cooperative pile-on up to 4, HUD status line). Battle AI adds pure anti-cavalry rules (`Rules/Riders.cs`, `tests/RiderTests.cs`, DESIGN.md §4.10 cases 1–5). Verified offline only via Roslyn C# 9.0 + .NET 10.0.9 runtime; not installed.
+OPEN:    Needs full `Combat\build.ps1`, `Combat\check`, `load-check.ps1`, `patch-check.ps1`, `Damage\check --combat`, and live Custom Battle run (`Combat/DESIGN.md` §11 checklist) on a PC with Bannerlord v1.5.7 + Harmony + .NET 10 SDK. Battle AI's `Rules/Riders.cs` is not wired into `CarefulSoldiers.cs` yet.
+AFFECTS: Damage (`IRiderDrag`, `IHitsNeeded` consumed by Combat; degrades cleanly on older Contracts). Note: touches shared `Combat/` files (`Features.cs`, `PlayerControls.cs`, `Committing.cs`, `SubModule.cs`, `StatusView.cs`, `Bridge.cs`, `tests/Program.cs`).
+
 ### 2026-12-27, Manager — the project is on GitHub, public
 STATUS:  this folder now uses the new repository (SHA-256, `origin` is set, the history starts anew). Pull and push as in `AGENTS.md`, *Working alongside others*. Commits from this folder carry the owner's GitHub login and no-reply address; keep that setting.
 STATUS:  the old history is in `../BannerlordOverhaul-backups/project-git-before-GitHub-2026-12-27`. Commit ids older than today are found only there.
